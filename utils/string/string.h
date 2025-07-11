@@ -1,0 +1,14 @@
+#pragma once
+
+#include <stddef.h>
+
+struct string{
+    char* data;
+    size_t size;
+};
+
+[[nodiscard]] int create_string(size_t size, struct string* str, int zero_terminate);
+
+[[nodiscard]]int compare_strings(const struct string* a, const struct string* b); // returns 0 or 1 as false or true
+
+void destroy_string(struct string* str);

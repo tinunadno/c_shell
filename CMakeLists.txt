@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.29)
+set(TARGET_NAME shell)
+project(${TARGET_NAME} C)
+
+set(CMAKE_C_STANDARD 11)
+
+add_executable(${TARGET_NAME} main.c
+        utils/execution_routins/process_executor.h
+        utils/execution_routins/process_executor.c
+        utils/string/string.h
+        utils/io/io.h
+        utils/io/io.c
+        utils/string/string.c
+        utils/struct_array/struct_array.h
+        utils/struct_array/struct_array.c)
+
+target_include_directories(${TARGET_NAME} PUBLIC
+        ${CMAKE_SOURCE_DIR})
