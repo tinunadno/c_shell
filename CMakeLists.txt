@@ -12,7 +12,10 @@ add_executable(${TARGET_NAME} main.c
         utils/io/io.c
         utils/string/string.c
         utils/struct_array/struct_array.h
-        utils/struct_array/struct_array.c)
+        utils/struct_array/struct_array.c
+        components/env/env.h
+        utils/dynamic_array/dynamic_array.h
+        utils/dynamic_array/dynamic_array.c)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR})
