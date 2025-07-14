@@ -2,89 +2,69 @@
 #include <memory.h>
 #include "dynamic_array.h"
 
-int extend( struct dynamic_array* arr, size_t nu_capacity){
+int extend_dynamic_array(struct dynamic_array *arr, size_t nu_capacity) {
 
-    if(nu_capacity <= arr->size){
+    if (nu_capacity <= arr->size) {
         return 1; // TODO add error codes
     }
 
-    char** temp = malloc(nu_capacity * sizeof(char*));
-    if(!temp){
+    char *temp = malloc(nu_capacity * sizeof(arr->struct_size));
+    if (!temp) {
         return 1; // TODO add error codes
     }
-    memcpy(temp, arr->data, arr->size * sizeof(char*));
+    memcpy(temp, arr->data, arr->size * arr->struct_size);
 
     free(arr->data);
 
     arr->data = temp;
 
-    arr->capacity  = nu_capacity;
+    arr->capacity = nu_capacity;
 
     return 0;
 
 }
 
-int create_dynamic_array(struct dynamic_array* arr, size_t capacity){
-    arr->data = malloc(capacity * sizeof(char*));
-    if(!arr->data){
+int create_dynamic_array(struct dynamic_array *arr, size_t capacity, int struct_size) {
+    arr->data = malloc(capacity * struct_size);
+    if (!arr->data) {
         return 1; // TODO add error codes
     }
     arr->capacity = capacity;
     arr->size = 1;
+    arr->struct_size = struct_size;
     return 0; // TODO add error codes
 }
 
-
-
-int push(struct dynamic_array* arr, char* data){
-    if(arr->size + 1 > arr->capacity){
-        int extend_exit_code = extend(arr, arr->capacity * 2);
-        if(extend_exit_code != 0){
-            return 1; // TODO add error codes
+int push_to_dynamic_array(struct dynamic_array* arr, char* data){
+    if(arr->size >= arr->capacity){
+        int extend_ret_code = extend_dynamic_array(arr, arr->capacity * 2);
+        if(extend_ret_code != 0){
+            return extend_ret_code;
         }
     }
 
-    arr->data[arr->size - 1] = data;
-    arr->size++;
+    memcpy(arr->data + (arr->size - 1) * arr->struct_size, data, arr->struct_size);
 
     return 0;
 }
 
-int pop(struct dynamic_array* arr){
-    if(arr->size + 1 > arr->size){
+int pop_from_dynamic_array(struct dynamic_array* arr){
+    if(arr->size - 1 > arr->size){
         return 1;
     }
     arr->size--;
     return 0;
 }
 
-int get(const struct dynamic_array* arr, size_t index, char** data){
-    if(index >= arr->size){
-        return 1;
-    }
-
-    *data = *(arr->data + index);
-
-    return 0;
+void cast_to_struct_array(struct dynamic_array *src_arr, struct array *dest_arr) {
+    dest_arr->data = src_arr->data;
+    dest_arr->array_size = src_arr->size;
+    dest_arr->struct_size = src_arr->struct_size;
+    src_arr->data = 0;
+    src_arr->capacity = 0;
+    src_arr->size = 0;
 }
 
-int set(const struct dynamic_array* arr, size_t index, char* data){
-    if(index >= arr->size){
-        return 1;
-    }
-
-    *(arr->data + index) = data;
-
-    return 0;
-}
-
-void free_dynamic_array(struct dynamic_array* arr, int free_stuff_inside){
-
-    if(free_stuff_inside){
-        for(size_t i = 0; i < arr->size; i++){
-            free(*(arr->data + i));
-        }
-    }
-
+void free_dynamic_array(struct dynamic_array *arr) {
     free(arr->data);
 }

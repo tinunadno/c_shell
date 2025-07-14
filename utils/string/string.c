@@ -1,4 +1,5 @@
 #include <malloc.h>
+#include <string.h>
 #include "string.h"
 
 int create_string(size_t size, struct string* str, int zero_terminate){
@@ -17,6 +18,24 @@ int create_string(size_t size, struct string* str, int zero_terminate){
     }
 
     return 0; // TODO add error codes
+}
+
+int create_string_from_zero_terminated(const char* src, struct string* dst){
+    size_t size = 0;
+    const char* ptr = src;
+    while(*(ptr++) != '\0'){
+        size++;
+    }
+
+    int create_ret = create_string(size, dst, 0);
+
+    if(create_ret){
+        return create_ret;
+    }
+
+    memcpy(dst->data, src, size);
+
+    return 0;
 }
 
 int compare_strings(const struct string* a, const struct string* b){

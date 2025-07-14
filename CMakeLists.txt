@@ -15,7 +15,9 @@ add_executable(${TARGET_NAME} main.c
         utils/struct_array/struct_array.c
         components/env/env.h
         utils/dynamic_array/dynamic_array.h
-        utils/dynamic_array/dynamic_array.c)
+        utils/dynamic_array/dynamic_array.c
+        utils/file_system_api/fs_api.h
+        utils/file_system_api/fs_api.c)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR})
