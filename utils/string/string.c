@@ -14,6 +14,7 @@ int create_string(size_t size, struct string* str, int zero_terminate){
     str->size = size;
 
     if(zero_terminate){
+        str->size++;
         *(str->data + str->size -1) = '\0';
     }
 
@@ -27,7 +28,7 @@ int create_string_from_zero_terminated(const char* src, struct string* dst){
         size++;
     }
 
-    int create_ret = create_string(size, dst, 0);
+    int create_ret = create_string(size, dst, 1);
 
     if(create_ret){
         return create_ret;

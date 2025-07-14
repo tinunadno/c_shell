@@ -3,7 +3,7 @@
 #include <sys/wait.h>
 
 // TODO add path struct with validation and etc
-int execute_process(const char* path, const char* argv[], struct process_return* pr_ret){
+int execute_process(const char* path, char* const argv[], struct process_return* pr_ret){
     pid_t pid = fork();
     if(pid == -1){
         return 1; // TODO add error codes

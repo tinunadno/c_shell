@@ -30,7 +30,7 @@ int create_dynamic_array(struct dynamic_array *arr, size_t capacity, int struct_
         return 1; // TODO add error codes
     }
     arr->capacity = capacity;
-    arr->size = 1;
+    arr->size = 0;
     arr->struct_size = struct_size;
     return 0; // TODO add error codes
 }
@@ -43,7 +43,9 @@ int push_to_dynamic_array(struct dynamic_array* arr, char* data){
         }
     }
 
-    memcpy(arr->data + (arr->size - 1) * arr->struct_size, data, arr->struct_size);
+    memcpy(arr->data + (arr->size) * arr->struct_size, data, arr->struct_size);
+
+    arr->size++;
 
     return 0;
 }
@@ -56,13 +58,20 @@ int pop_from_dynamic_array(struct dynamic_array* arr){
     return 0;
 }
 
-void cast_to_struct_array(struct dynamic_array *src_arr, struct array *dest_arr) {
-    dest_arr->data = src_arr->data;
+int cast_dynamic_to_struct_array(struct dynamic_array *src_arr, struct array *dest_arr) {
+    int ret_code = create_struct_array(src_arr->size, src_arr->struct_size, dest_arr);
+    if(ret_code){
+        return ret_code;
+    }
+    memcpy(dest_arr->data, src_arr->data, src_arr->struct_size * src_arr->size);
     dest_arr->array_size = src_arr->size;
     dest_arr->struct_size = src_arr->struct_size;
+    free(src_arr->data);
     src_arr->data = 0;
     src_arr->capacity = 0;
     src_arr->size = 0;
+    src_arr->struct_size = 0;
+    return 0;
 }
 
 void free_dynamic_array(struct dynamic_array *arr) {

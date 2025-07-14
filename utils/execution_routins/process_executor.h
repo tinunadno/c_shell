@@ -7,4 +7,4 @@ struct process_return{
     struct string process_std_out;
 };
 
-[[nodiscard]] int execute_process(const char* path, const char* argv[], struct process_return* pr_ret);
+[[nodiscard]] int execute_process(const char* path, char* const argv[], struct process_return* pr_ret);

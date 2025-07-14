@@ -18,6 +18,6 @@ struct dynamic_array{
 
 [[nodiscard]] int pop_from_dynamic_array(struct dynamic_array* arr);
 
-void cast_dynamic_to_struct_array(struct dynamic_array* src_arr, struct array* dest_arr);
+[[nodiscard]] int cast_dynamic_to_struct_array(struct dynamic_array* src_arr, struct array* dest_arr);
 
 void free_dynamic_array(struct dynamic_array* arr);
