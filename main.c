@@ -1,37 +1,33 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "utils/dynamic_array/dynamic_array.h"
-#include "utils/string/string.h"
-#include "utils/file_system_api/fs_api.h"
+#include "components/env/env.h"
 
 
 // TODO add docs
 
 int main(void) {
 
-    struct string path ={
-        ".", 1
+    struct string env_data[6] = {
+            {"PATH$/home/yura", 15},
+            {"ASS$.asd", 8},
+            {"ASD$afds", 8},
+            {"BIN$oipiopjgn", 13},
+            {"CMAKE_BUILD_DEBU$WRONG_ONE!", 26},
+            {"CMAKE_BUILD_DEBUG$UIOIUIUIU", 26}
     };
 
+    env env_ = {
+            6, 6, sizeof(struct string), (char*)&env_data
+    };
 
-    struct array arr;
+    struct string path = {
+            "CMAKE_BUILD_DEBUG",
+            17
+    };
 
-    int ret = get_directory_content(&path, &arr);
+    const char* ret = find_env(&env_, &path);
 
-    if(ret){
-        printf("Failed to check dir content: %s", path.data);
-        exit(1);
-    }
-
-    struct string* current_dir = (struct string*)arr.data;
-
-    for(size_t i = 0; i < arr.array_size; i++){
-        printf("%s\n", current_dir->data);
-        destroy_string(current_dir);
-        current_dir++;
-    }
-
-    destroy_struct_array(&arr);
+    printf("%s", ret);
 
     return 0;
 }

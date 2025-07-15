@@ -53,18 +53,23 @@ int compare_strings(const struct string* a, const struct string* b){
     return 1;
 }
 
-int compare_to_sign(const struct string* a, const struct string* b, const char stop_sign){
-    for(size_t i = 0; i < a->size && i < b->size; i++){
+size_t compare_to_sign(const struct string* a, const struct string* b, const char stop_sign){
+    size_t i = 0;
+    while(i < a->size && i < b->size){
         char a_i = *(a->data + i);
         char b_i = *(b->data + i);
+        if(a_i == stop_sign || b_i == stop_sign){
+            break;
+        }
         if(a_i != b_i){
             return 0;
         }
-        if(a_i == stop_sign){
-            break;
-        }
+        i++;
     }
-    return 1;
+    if(i < a->size && i < b->size){
+        return 0;
+    }
+    return i;
 }
 
 void destroy_string(struct string* str){
