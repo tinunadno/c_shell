@@ -9,4 +9,4 @@ enum special_inputs{
     UNKNOWN = -1      // no special key
 };
 
-[[nodiscard]]int read_std_in_line(struct string* std_in);
+[[nodiscard]]int read_std_in_line(struct string* std_in, int remove_dash_n);

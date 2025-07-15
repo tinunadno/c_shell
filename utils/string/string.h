@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stddef.h>
+#include "utils/dynamic_array/dynamic_array.h"
 
 struct string{
     char* data;
@@ -14,5 +15,11 @@ struct string{
 [[nodiscard]] int compare_strings(const struct string* a, const struct string* b); // returns 0 or 1 as false or true
 
 size_t compare_to_sign(const struct string* a, const struct string* b, char stop_sign);
+
+[[nodiscard]]int split_string(const struct string* str, char sign, struct dynamic_array* ret);
+
+[[nodiscard]]int concat_string(const struct string* str1, const struct string* str2, struct string* ret);
+
+size_t find_char(const struct string* str, char sign);
 
 void destroy_string(struct string* str);

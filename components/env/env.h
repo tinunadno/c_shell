@@ -5,4 +5,4 @@
 
 #define env struct dynamic_array
 
-const char* find_env(const env* environment, const struct string* env_name);
+[[nodiscard]] int find_env(const env* environment, const struct string* env_name, struct string* ret);

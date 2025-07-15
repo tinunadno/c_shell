@@ -77,3 +77,12 @@ int cast_dynamic_to_struct_array(struct dynamic_array *src_arr, struct array *de
 void free_dynamic_array(struct dynamic_array *arr) {
     free(arr->data);
 }
+
+void free_dynamic_array_with_destructor(struct dynamic_array* arr, void(*destructor)(char*)){
+    char* ptr = arr->data;
+    for(size_t i = 0; i < arr->size; i++){
+        destructor(ptr);
+        ptr += arr->struct_size;
+    }
+    free_dynamic_array(arr);
+}

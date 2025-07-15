@@ -122,11 +122,13 @@ int check_file_exists_in_directory(const struct string* dir_path, const struct s
 
         if(str_from_term_ret){
             closedir(dir);
+            destroy_string(&current);
             return str_from_term_ret;
         }
 
         if(compare_strings(&current, f_name)){
             closedir(dir);
+            destroy_string(&current);
             return 1;
         }
         destroy_string(&current);

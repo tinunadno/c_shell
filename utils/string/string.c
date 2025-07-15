@@ -2,6 +2,12 @@
 #include <string.h>
 #include "string.h"
 
+#define ASSERT_RET_CODE(code, destroy) \
+if(ret_code){                          \
+destroy                                \
+return ret_code;                       \
+}                                      \
+
 int create_string(size_t size, struct string* str, int zero_terminate){
 
     str->data = malloc(size * sizeof(char));
@@ -40,15 +46,18 @@ int create_string_from_zero_terminated(const char* src, struct string* dst){
 }
 
 int compare_strings(const struct string* a, const struct string* b){
-    if(a->size != b->size){
-        return 0;
-    }
-    for(size_t i = 0; i < a->size; i++){
+    for(size_t i = 0; i < a->size && i < b->size; i++){
         char a_i = *(a->data + i);
         char b_i = *(b->data + i);
         if (a_i != b_i){
             return 0;
         }
+        if(a_i == '\0'){
+            return 1;
+        }
+    }
+    if(a->size != b->size){
+        return 0;
     }
     return 1;
 }
@@ -70,6 +79,47 @@ size_t compare_to_sign(const struct string* a, const struct string* b, const cha
         return 0;
     }
     return i;
+}
+
+int split_string(const struct string* str, char sign, struct dynamic_array* ret){
+    int ret_code = create_dynamic_array(ret, 10, sizeof(struct string));
+    ASSERT_RET_CODE(ret_code,)
+
+    size_t prev_sign = 0;
+    for(size_t i = 0; i < str->size; i++){
+        if (*(str->data + i) == sign || i + 1 >= str->size){
+            size_t string_size = i - prev_sign;
+            if(i + 1 >= str->size){
+                string_size++;
+            }
+            struct string temp;
+            ret_code = create_string(string_size, &temp, 1);
+            ASSERT_RET_CODE(ret_code,)
+            memcpy(temp.data, str->data + prev_sign, string_size);
+            ret_code = push_to_dynamic_array(ret, (char*)&temp);
+            ASSERT_RET_CODE(ret_code, destroy_string(&temp);)
+            prev_sign = i + 1;
+        }
+    }
+    return 0;
+}
+
+int concat_string(const struct string* str1, const struct string* str2, struct string* ret){
+    int ret_code = create_string(str1->size + str2->size, ret, 1);
+    ASSERT_RET_CODE(ret_code,)
+    memcpy(ret->data, str1->data, str1->size);
+    memcpy(ret->data + str1->size - 1, str2->data, str2->size);
+    return 0;
+}
+
+size_t find_char(const struct string* str, char sign){
+    for(size_t i = 0; i < str->size; i++){
+        char curr = *(str->data + i);
+        if(curr == sign){
+            return i;
+        }
+    }
+    return -1;
 }
 
 void destroy_string(struct string* str){

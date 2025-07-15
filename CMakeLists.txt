@@ -5,8 +5,8 @@ project(${TARGET_NAME} C)
 set(CMAKE_C_STANDARD 11)
 
 add_executable(${TARGET_NAME} main.c
-        utils/execution_routins/process_executor.h
-        utils/execution_routins/process_executor.c
+        utils/execution_rutins/process_executor.h
+        utils/execution_rutins/process_executor.c
         utils/string/string.h
         utils/io/io.h
         utils/io/io.c
