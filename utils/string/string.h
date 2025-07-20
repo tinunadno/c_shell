@@ -20,6 +20,9 @@ size_t compare_to_sign(const struct string* a, const struct string* b, char stop
 
 [[nodiscard]]int concat_string(const struct string* str1, const struct string* str2, struct string* ret);
 
+//! returns amuont of replaced chars
+size_t replace_char(struct string* str, char replaced, char replacement);
+
 size_t find_char(const struct string* str, char sign);
 
 void destroy_string(struct string* str);

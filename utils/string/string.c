@@ -112,6 +112,19 @@ int concat_string(const struct string* str1, const struct string* str2, struct s
     return 0;
 }
 
+size_t replace_char(struct string* str, char replaced, char replacement) {
+    size_t repl_count = 0;
+    char* current = str->data;
+    for(size_t i = 0; i < str->size; i++){
+        if(*current == replaced){
+            *current = replacement;
+            repl_count++;
+        }
+        current++;
+    }
+    return repl_count;
+}
+
 size_t find_char(const struct string* str, char sign){
     for(size_t i = 0; i < str->size; i++){
         char curr = *(str->data + i);
