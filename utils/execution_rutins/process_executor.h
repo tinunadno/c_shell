@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdint-gcc.h>
 #include "../string/string.h"
 
 struct process_return{
@@ -7,4 +8,4 @@ struct process_return{
     struct string process_std_out;
 };
 
-[[nodiscard]] int execute_process(const char* path, char* const argv[], struct process_return* pr_ret);
+[[nodiscard]] int execute_process(const char* path, char* const argv[], char* const envp[], struct process_return* pr_ret);

@@ -1,3 +1,4 @@
+#include <malloc.h>
 #include "env.h"
 
 int find_env(const env* environment, const struct string* env_name, struct string* ret){
@@ -15,4 +16,18 @@ int find_env(const env* environment, const struct string* env_name, struct strin
     }
 
     return 1;
+}
+
+// its a pointer to an array of char* pointers
+int get_env_as_char_array(const env* environment, char*** ret){
+    *ret = malloc(environment->size * sizeof(char*) + 1);
+    *(*ret + environment->size * sizeof(char*)) = 0;
+    if(!*ret){
+        return 1; // TODO add error codes
+    }
+    struct string* current_str = (struct string*)environment->data;
+    for(size_t i = 0; i < environment->size; i++){
+        *(*ret + i) = (current_str++)->data;
+    }
+    return 0;
 }
