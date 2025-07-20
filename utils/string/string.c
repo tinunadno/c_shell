@@ -70,16 +70,22 @@ size_t compare_to_sign(const struct string* a, const struct string* b, const cha
     while(i < a->size && i < b->size){
         char a_i = *(a->data + i);
         char b_i = *(b->data + i);
-        if(a_i == stop_sign || b_i == stop_sign){
+        if(a_i == stop_sign){
+            if(i + 1 < b->size && *(b->data + i + 1) != '\0'){
+                return 1;
+            }
+            break;
+        }
+        if(b_i == stop_sign){
+            if(i + 1 < a->size && *(a->data + i + 1) != '\0'){
+                return 1;
+            }
             break;
         }
         if(a_i != b_i){
             return 0;
         }
         i++;
-    }
-    if(i < a->size && i < b->size){
-        return 0;
     }
     return i;
 }
