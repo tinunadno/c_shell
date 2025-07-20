@@ -10,6 +10,10 @@ return ret_code;                       \
 
 int create_string(size_t size, struct string* str, int zero_terminate){
 
+    if(zero_terminate){
+        size++;
+    }
+
     str->data = malloc(size * sizeof(char));
 
     if(!str->data) {
@@ -20,7 +24,6 @@ int create_string(size_t size, struct string* str, int zero_terminate){
     str->size = size;
 
     if(zero_terminate){
-        str->size++;
         *(str->data + str->size -1) = '\0';
     }
 
@@ -138,4 +141,9 @@ size_t find_char(const struct string* str, char sign){
 void destroy_string(struct string* str){
     free(str->data);
     str->size = 0;
+}
+
+void destroy_whole_string(struct string* str){
+    destroy_string(str);
+    free(str);
 }

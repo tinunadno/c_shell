@@ -30,7 +30,7 @@ int execute_process(const char* path, char* const argv[], char* const envp[], st
     } else{ // parent process
         close(fd[1]); // close on writing
 
-        int rc = create_string(128, &pr_ret->process_std_out, 0);
+        int rc = create_string(8128, &pr_ret->process_std_out, 0);
 
         if(rc){
             close(fd[0]);
@@ -59,4 +59,9 @@ int execute_process(const char* path, char* const argv[], char* const envp[], st
         close(fd[0]);
     }
     return 0;
+}
+
+void destruct_process_return(struct process_return* pr_ret){
+    free((char*)pr_ret->process_std_out.data);
+    free(pr_ret);
 }

@@ -20,7 +20,9 @@ add_executable(${TARGET_NAME} main.c
         utils/file_system_api/fs_api.c
         components/env/env.c
         components/tokenize/tokenize.c
-        components/tokenize/tokenize.h)
+        components/tokenize/tokenize.h
+        components/processor/processors_implementation.c
+        components/processor/processor.h)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR})

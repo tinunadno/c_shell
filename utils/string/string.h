@@ -26,3 +26,5 @@ size_t replace_char(struct string* str, char replaced, char replacement);
 size_t find_char(const struct string* str, char sign);
 
 void destroy_string(struct string* str);
+
+void destroy_whole_string(struct string* str);

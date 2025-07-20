@@ -1,59 +1,26 @@
 #include <stdio.h>
-#include <malloc.h>
-#include <sys/wait.h>
-#include "components/env/env.h"
-#include "utils/string/string.h"
-#include "utils/file_system_api/fs_api.h"
-#include "utils/execution_rutins/process_executor.h"
-#include "utils/io/io.h"
-#include "components/tokenize/tokenize.h"
+#include "components/processor/processor.h"
 
 // TODO add docs
 
-struct string env_data[4] = {
-        {"PWD=/home/yura",      15},
-        {"LOGNAME=yura", 19},
-        {"HOME=/home/yura", 19},
-        {"USERNAME=yura", 19},
-};
-
 int main(void) {
 
-//    env env_ = {
-//            2, 2, sizeof(struct string), (char *) env_data
-//    };
-//
-//    struct string std_in;
-//    (void)create_string(4096, &std_in, 0); //! free me
-//
-//    (void)read_std_in_line(&std_in, 1);
+    struct processors_implementation pc_data[4] = {
+            read_processor,
+            tokenize_processor,
+            execute_processor,
+            result_print_processor,
+    };
 
-    struct string str;
-    (void)create_string_from_zero_terminated("  ls  -l   .   ", &str);
-    char** tmp;
-    (void)tokenize(&str, &tmp, ' ');
+    struct array processor_chain = {
+            (char*)&pc_data,
+            sizeof(struct processors_implementation),
+                    4
+    };
 
-    char** dp = tmp;
-    for(;*dp != NULL; dp++){
-        printf("%s\n", *dp);
-    }
+    int r_code = execute_processor_chain(&processor_chain);
 
-//    char **ret;
-//
-//    (void) get_env_as_char_array(&env_, &ret);
-//
-//    char *path = "/usr/bin/ls";
-//    char *argv[] = {"ls", ".", NULL};
-//
-//    struct process_return pr;
-//
-//    int ret_ = execute_process(path, argv, ret, &pr);
-//
-//    printf("func_return: %i\n", ret_);
-//
-//    printf("child_return: %d\n", WEXITSTATUS(pr.process_exit_code));
-//    printf("child_stdout: %s\n", pr.process_std_out.data);
-
+    printf("shell exited with code %d: ", r_code);
 
     return 0;
 }

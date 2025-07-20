@@ -9,3 +9,5 @@ struct process_return{
 };
 
 [[nodiscard]] int execute_process(const char* path, char* const argv[], char* const envp[], struct process_return* pr_ret);
+
+void destruct_process_return(struct process_return* pr_ret);
