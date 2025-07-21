@@ -22,7 +22,11 @@ add_executable(${TARGET_NAME} main.c
         components/tokenize/tokenize.c
         components/tokenize/tokenize.h
         components/processor/processors_implementation.c
-        components/processor/processor.h)
+        components/processor/processor.h
+        components/builtins/environment_builtins/env_builtins.h
+        components/builtins/environment_builtins/env_builtins.c
+        components/builtins/directories_builtins/dirs_builtins.c
+        components/builtins/directories_builtins/dirs_builtins.h)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR})

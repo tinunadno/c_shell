@@ -8,7 +8,7 @@ int extend_dynamic_array(struct dynamic_array *arr, size_t nu_capacity) {
         return 1; // TODO add error codes
     }
 
-    char *temp = malloc(nu_capacity * sizeof(arr->struct_size));
+    char *temp = malloc(nu_capacity * arr->struct_size);
     if (!temp) {
         return 1; // TODO add error codes
     }

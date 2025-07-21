@@ -14,7 +14,7 @@ struct string{
 
 [[nodiscard]] int compare_strings(const struct string* a, const struct string* b); // returns 0 or 1 as false or true
 
-size_t compare_to_sign(const struct string* a, const struct string* b, char stop_sign);
+int compare_to_sign(const struct string* a, const struct string* b, const char stop_sign, size_t* ret);
 
 [[nodiscard]]int split_string(const struct string* str, char sign, struct dynamic_array* ret);
 

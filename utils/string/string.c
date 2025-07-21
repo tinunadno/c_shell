@@ -65,20 +65,20 @@ int compare_strings(const struct string* a, const struct string* b){
     return 1;
 }
 
-size_t compare_to_sign(const struct string* a, const struct string* b, const char stop_sign){
+int compare_to_sign(const struct string* a, const struct string* b, const char stop_sign, size_t* ret){
     size_t i = 0;
     while(i < a->size && i < b->size){
         char a_i = *(a->data + i);
         char b_i = *(b->data + i);
         if(a_i == stop_sign){
             if(i + 1 < b->size && *(b->data + i + 1) != '\0'){
-                return 1;
+                return 0;
             }
             break;
         }
         if(b_i == stop_sign){
             if(i + 1 < a->size && *(a->data + i + 1) != '\0'){
-                return 1;
+                return 0;
             }
             break;
         }
@@ -87,7 +87,8 @@ size_t compare_to_sign(const struct string* a, const struct string* b, const cha
         }
         i++;
     }
-    return i;
+    *ret = i;
+    return 1;
 }
 
 int split_string(const struct string* str, char sign, struct dynamic_array* ret){

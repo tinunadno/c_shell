@@ -1,6 +1,9 @@
 #include <stdio.h>
-#include "components/processor/processor.h"
+#include <malloc.h>
 #include "components/env/env.h"
+#include "components/builtins/environment_builtins/env_builtins.h"
+#include "utils/execution_rutins/process_executor.h"
+#include "components/builtins/directories_builtins/dirs_builtins.h"
 
 // TODO add docs
 // TODO fix *weak strings* (now on stdin and process stdout)
@@ -9,17 +12,39 @@ int main(int argc, char *argv[], char *envp[]) {
 
     env env_;
     (void)initialize_environment((const char**)envp, &env_);
-    struct string* current_env = (struct string*)env_.data;
-    for(size_t i = 0; i < env_.size; i++){
-        printf("%s\n", current_env++->data);
-    }
+//
+//
+//    (void)export_env(&env_, "AS", "VB");
+//
+//    (void)export_env(&env_, "PATH", "VB");
+//
+//    (void) unset_env(&env_, "SHELL");
 
-    char* tmp;
-    (void)find_env_from_raw_char(&env_, "PATH", &tmp);
 
-    printf("%s", tmp);
+
+
+    (void)change_work_dir(&env_, "/home/yura/Applications");
+
+    print_env(&env_);
+
+    struct process_return pr_ret;
+
+    char* const argv_[4] = {"ls", "-la", ".", NULL};
+
+    char** charr;
+
+    (void)get_env_as_char_array(&env_, &charr);
+
+    (void)execute_process("/usr/bin/ls", argv_, charr, &pr_ret);
+
+    printf("\n\n\n%i", pr_ret.process_exit_code);
+    printf("\n%s", pr_ret.process_std_out.data);
+
+    (void)show_dirs(&env_);
 
     free_dynamic_array_with_destructor(&env_, (void(*)(char*))destroy_string);
+    destroy_string(&pr_ret.process_std_out);
+    free(charr);
 
 //    struct processors_implementation pc_data[4] = {
 //            read_processor,

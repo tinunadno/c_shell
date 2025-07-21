@@ -3,6 +3,8 @@
 #include <sys/wait.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <errno.h>
+#include <memory.h>
 
 // TODO add dynamic string on stdout reading
 // TODO add stderror reading
@@ -25,7 +27,7 @@ int execute_process(const char* path, char* const argv[], char* const envp[], st
         close(fd[1]); // close on writing
 
         execve(path, argv, envp);
-        perror("Failed to execute child process!");
+        perror("Failed to execute child process");
         exit(127);
     } else{ // parent process
         close(fd[1]); // close on writing
@@ -53,7 +55,7 @@ int execute_process(const char* path, char* const argv[], char* const envp[], st
         if (WIFEXITED(status)) {
             pr_ret->process_exit_code = WEXITSTATUS(status);
         } else {
-            pr_ret->process_exit_code = -1;
+            pr_ret->process_exit_code = 0;
         }
 
         close(fd[0]);
