@@ -106,7 +106,7 @@ int initialize_environment(const char *envp[], env *environment) {
 // its a pointer to an array of char* pointers
 int get_env_as_char_array(const env *environment, char ***ret) {
     *ret = malloc(environment->size * sizeof(char *) + 1);
-    *(*ret + environment->size * sizeof(char *)) = 0;
+    *ret[environment->size] = 0;
     if (!*ret) {
         return 1; // TODO add error codes
     }
