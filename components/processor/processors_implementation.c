@@ -3,7 +3,7 @@
 #include "processor.h"
 #include "utils/string/string.h"
 #include "utils/io/io.h"
-#include "components/tokenize/tokenize.h"
+#include "components/parsing/tokenize/tokenize.h"
 #include "utils/execution_rutins/process_executor.h"
 #include "utils/file_system_api/fs_api.h"
 

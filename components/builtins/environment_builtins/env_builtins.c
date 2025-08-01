@@ -5,11 +5,13 @@
 
 #define ASSERT_R_CODE(r_code) if(r_code) return r_code;
 
-void print_env(const env* env_){
+int print_env(char** args){
+    env* env_ = (env*)args[0];
     struct string* current_env = (struct string*)env_->data;
     for(size_t i = 0; i < env_->size; i++){
         printf("%s\n", current_env++->data);
     }
+    return 0;
 }
 
 void substitute_env(env* env_, const struct string* env_var, size_t index){
@@ -18,7 +20,10 @@ void substitute_env(env* env_, const struct string* env_var, size_t index){
     memcpy((char*)old_env, (char*)env_var, sizeof(struct string));
 }
 
-int export_env(env* env_, const char* name, const char* value){
+int export_env(char** args){
+    env* env_ = (env*)args[0];
+    const char* name = (const char*)args[1];
+    const char* value = (const char*)args[2];
     size_t name_size = 0;
     size_t value_size = 0;
     const char* n_char = name;
@@ -46,7 +51,9 @@ int export_env(env* env_, const char* name, const char* value){
     return 0;
 }
 
-int unset_env(env* env_, const char* name){
+int unset_env(char** args){
+    env* env_ = (env*)args[0];
+    const char* name = (const char*)args[1];
     size_t env_idx;
     int r_code = find_env_index(env_, name, &env_idx);
     if(r_code){

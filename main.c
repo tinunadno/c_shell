@@ -1,9 +1,8 @@
 #include <stdio.h>
 #include <malloc.h>
 #include "components/env/env.h"
-#include "components/builtins/environment_builtins/env_builtins.h"
 #include "utils/execution_rutins/process_executor.h"
-#include "components/builtins/directories_builtins/dirs_builtins.h"
+#include "components/builtins/execute_builtin.h"
 
 // TODO add docs
 // TODO fix *weak strings* (now on stdin and process stdout)
@@ -22,10 +21,17 @@ int main(int argc, char *argv[], char *envp[]) {
 
 
 
+    char* cd_args[2] = {
+            (char*)&env_,
+            "/home/yura/Applications"
+    };
+    (void) execute_builtin("cd", cd_args);
 
-    (void)change_work_dir(&env_, "/home/yura/Applications");
+    char* penv_args[1] = {
+            (char*)&env_
+    };
 
-    print_env(&env_);
+    (void)execute_builtin("penv", penv_args);
 
     struct process_return pr_ret;
 
@@ -40,7 +46,11 @@ int main(int argc, char *argv[], char *envp[]) {
     printf("\n\n\n%i", pr_ret.process_exit_code);
     printf("\n%s", pr_ret.process_std_out.data);
 
-    (void)show_dirs(&env_);
+    char* dirs_args[1] = {
+            (char*)&env_
+    };
+
+    (void)execute_builtin("dirs", dirs_args);
 
     free_dynamic_array_with_destructor(&env_, (void(*)(char*))destroy_string);
     destroy_string(&pr_ret.process_std_out);

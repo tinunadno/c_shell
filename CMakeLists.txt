@@ -19,14 +19,17 @@ add_executable(${TARGET_NAME} main.c
         utils/file_system_api/fs_api.h
         utils/file_system_api/fs_api.c
         components/env/env.c
-        components/tokenize/tokenize.c
-        components/tokenize/tokenize.h
+        components/parsing/tokenize/tokenize.c
+        components/parsing/tokenize/tokenize.h
         components/processor/processors_implementation.c
         components/processor/processor.h
         components/builtins/environment_builtins/env_builtins.h
         components/builtins/environment_builtins/env_builtins.c
         components/builtins/directories_builtins/dirs_builtins.c
-        components/builtins/directories_builtins/dirs_builtins.h)
+        components/builtins/directories_builtins/dirs_builtins.h
+        components/parsing/execution_tree/execution_tree.h
+        components/builtins/execute_builtin.c
+        components/builtins/execute_builtin.h)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR})
