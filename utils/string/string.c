@@ -3,9 +3,9 @@
 #include "string.h"
 
 #define ASSERT_RET_CODE(code, destroy) \
-if(ret_code){                          \
+if(code){                              \
 destroy                                \
-return ret_code;                       \
+return code;                           \
 }                                      \
 
 int create_string(size_t size, struct string* str, int zero_terminate){
@@ -113,12 +113,25 @@ int split_string(const struct string* str, char sign, struct dynamic_array* ret)
     }
     return 0;
 }
+int is_zero_terminated(const struct string* str){
+    return *(str->data + str->size - 1) == '\0';
+}
 
 int concat_string(const struct string* str1, const struct string* str2, struct string* ret){
-    int ret_code = create_string(str1->size + str2->size, ret, 1);
+    int is_fst_terminated = is_zero_terminated(str1);
+    int is_snd_terminated = is_zero_terminated(str2);
+    size_t result_size = str1->size + str2->size;
+    if(!is_fst_terminated){
+        result_size--;
+    }
+    int ret_code = create_string(str1->size + str2->size, ret, !is_snd_terminated);
     ASSERT_RET_CODE(ret_code,)
     memcpy(ret->data, str1->data, str1->size);
-    memcpy(ret->data + str1->size - 1, str2->data, str2->size);
+    char* dest = ret->data + str1->size;
+    if(is_fst_terminated){
+        dest--;
+    }
+    memcpy(dest, str2->data, str2->size);
     return 0;
 }
 
@@ -143,6 +156,54 @@ size_t find_char(const struct string* str, char sign){
         }
     }
     return -1;
+}
+
+int split_to_non_freed_able(const char* origin, struct dynamic_array* ret, char split_sign){
+    int last_split = 0;
+    int is_begin = 1;
+    int r_code = create_dynamic_array(ret, 15, sizeof(struct string));
+    ASSERT_RET_CODE(r_code,)
+    size_t last_size = 0;
+    for(const char* i = origin; *i!='\0'; i++){
+        if(*i == split_sign){
+            if(is_begin){
+                continue;
+            }
+            if(last_split){
+                continue;
+            }
+            last_split = 1;
+            ((struct string*)ret->data)[ret->size - 1].size = last_size;
+            continue;
+        }
+        if(last_split || is_begin){
+            struct string current_str = {
+                    (char*)i, -1
+            };
+            r_code = push_to_dynamic_array(ret, (char*)&current_str);
+            ASSERT_RET_CODE(r_code, free_dynamic_array(ret);)
+            last_size = 0;
+        }
+        last_size++;
+        if(is_begin){
+            is_begin = 0;
+        }
+        last_split = 0;
+    }
+    struct string* last = &((struct string*)ret->data)[ret->size - 1];
+    if(last->size == (size_t)(-1)){
+        last->size = last_size;
+    }
+    return 0;
+}
+
+int compare_zero_terminated(const char* a, const char* b){
+    for(;*a != '\0' && *b != '\0';){
+        if(*(a++) != *(b++)){
+            return 0;
+        }
+    }
+    return *a == '\0' && *b == '\0';
 }
 
 void destroy_string(struct string* str){

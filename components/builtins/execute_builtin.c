@@ -29,12 +29,18 @@ int (*builtins_executables[BUILTINS_COUNT])(char**)= {
         show_dirs
 };
 
-int is_build_in(const char* exec_name) {
+int is_build_in(const char* exec_name, int* ret) {
     struct string temp;
     int r_code = create_string_from_zero_terminated(exec_name, &temp);
     ASSERT_R_CODE(r_code)
     size_t idx = find_array_match(&builtins_names, (char*)&temp, (int (*)(const char*, const char*))compare_strings);
-    return idx != (size_t)(-1);
+    if(idx != (size_t)(-1)){
+        *ret = 1;
+        destroy_string(&temp);
+        return 0;
+    }
+    destroy_string(&temp);
+    return 0;
 }
 
 //! first argument must be env pointer

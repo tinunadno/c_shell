@@ -17,12 +17,14 @@ int file_exists(const struct string* path, int print_reason) {
         return 0;
     }
 }
-int is_directory(const struct string* path){
+int is_directory(const struct string* path, int* ret){
     struct stat info;
     if(!stat(path->data, &info)){
         if(S_ISDIR(info.st_mode)){
-            return 1;
+            *ret = 1;
+            return 0;
         } else if(S_ISREG(info.st_mode)){
+            *ret = 0;
             return 0;
         }
     }else{
@@ -107,35 +109,28 @@ void quick_ls(const struct string* path){
 
 }
 
-int check_file_exists_in_directory(const struct string* dir_path, const struct string* f_name){
-    DIR* dir = opendir(dir_path->data);
-
-    if(!dir){
-        return 2; // TODO add error codes
+int check_file_exists_in_directory(const struct string* dir_path, const struct string* f_name, int* ret, struct string* str){
+    struct string file_path;
+    if(*(dir_path->data + dir_path->size - 1) != '/'){
+        struct string appended_dir_path;
+        int r_code = create_string(dir_path->size + 1 + (is_zero_terminated(dir_path) ? -1 : 0), &appended_dir_path, 0);
+        if(r_code) return r_code;
+        memcpy(appended_dir_path.data, dir_path->data, dir_path->size);
+        *(appended_dir_path.data + appended_dir_path.size - 1) = '/';
+        r_code = concat_string(&appended_dir_path, f_name, &file_path);
+        destroy_string(&appended_dir_path);
+        if(r_code) return r_code;
+    } else {
+        int r_code = concat_string(dir_path, f_name, &file_path);
+        if(r_code) return r_code;
     }
-
-    struct dirent *entry;
-
-    while((entry = readdir(dir)) != NULL) {
-        struct string current;
-        int str_from_term_ret = create_string_from_zero_terminated(entry->d_name, &current);
-
-        if(str_from_term_ret){
-            closedir(dir);
-            destroy_string(&current);
-            return str_from_term_ret;
-        }
-
-        if(compare_strings(&current, f_name)){
-            closedir(dir);
-            destroy_string(&current);
-            return 1;
-        }
-        destroy_string(&current);
+    *ret = file_exists(&file_path, 0);
+    if(str != 0 && *ret){
+        str->data = file_path.data;
+        str->size = file_path.size;
+    } else {
+        destroy_string(&file_path);
     }
-
-    closedir(dir);
-
     return 0;
 }
 

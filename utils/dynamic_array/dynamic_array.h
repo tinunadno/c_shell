@@ -20,6 +20,8 @@ struct dynamic_array{
 
 [[nodiscard]] int cast_dynamic_to_struct_array(struct dynamic_array* src_arr, struct array* dest_arr);
 
+[[nodiscard]] int sort_dynamic_array(struct dynamic_array* arr, int(*is_bigger)(const char* a, const char* b));
+
 void free_dynamic_array(struct dynamic_array* arr);
 
 void free_dynamic_array_with_destructor(struct dynamic_array* arr, void(*destructor)(char*));

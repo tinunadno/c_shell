@@ -29,7 +29,8 @@ add_executable(${TARGET_NAME} main.c
         components/builtins/directories_builtins/dirs_builtins.h
         components/parsing/execution_tree/execution_tree.h
         components/builtins/execute_builtin.c
-        components/builtins/execute_builtin.h)
+        components/builtins/execute_builtin.h
+        components/parsing/execution_tree/execution_tree.c)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR})

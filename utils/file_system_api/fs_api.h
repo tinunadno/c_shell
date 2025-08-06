@@ -11,11 +11,11 @@ enum file_right{
 
 int file_exists(const struct string* path, int print_reason);
 
-int is_directory(const struct string* path);
+[[nodiscard]]int is_directory(const struct string* path, int* ret);
 
 [[nodiscard]] int get_directory_content(const struct string* path, struct array* arr);
 
-int check_file_exists_in_directory(const struct string* dir_path, const struct string* f_name);
+[[nodiscard]]int check_file_exists_in_directory(const struct string* dir_path, const struct string* f_name, int* ret, struct string* path);
 
 void quick_ls(const struct string* path);
 

@@ -1,8 +1,9 @@
 #include <malloc.h>
 #include "env.h"
+#include "utils/file_system_api/fs_api.h"
 
 #define ASSERT_R_CODE(r_code) if(r_code) return r_code;
-
+#define ASSERT_R_CODE_D(r_code, destructor) if(r_code){ destructor; return r_code;}
 // TODO remove this rep
 
 //debug
@@ -27,7 +28,7 @@ int find_env(const env *environment, const struct string *env_name, struct strin
 }
 
 //debug
-int find_env_as_raw_char(const env *environment, const struct string *env_name, char **ret) {
+int find_env_as_raw_char(const env *environment, const struct string *env_name, const char **ret) {
     if (environment->struct_size != sizeof(struct string)) {
         return 1;
     }
@@ -48,7 +49,7 @@ int find_env_as_raw_char(const env *environment, const struct string *env_name, 
 }
 
 //debug
-int find_env_from_raw_char(const env *environment, const char *env_name, char **ret) {
+int find_env_from_raw_char(const env *environment, const char *env_name, const char **ret) {
     struct string tmp;
     int r_code = create_string_from_zero_terminated(env_name, &tmp);
     ASSERT_R_CODE(r_code)
@@ -99,6 +100,52 @@ int initialize_environment(const char *envp[], env *environment) {
         ASSERT_R_CODE(r_code)
         r_code = push_to_dynamic_array(environment, (char *) &tmp);
         ASSERT_R_CODE(r_code)
+    }
+    return 0;
+}
+
+int check_if_executable(const env* environment, const char* exec_name, struct string* ret){
+    const char* exec_path_content;
+    int r_code = find_env_from_raw_char(environment, PATH_NAME, &exec_path_content);
+    ASSERT_R_CODE(r_code)
+    struct dynamic_array paths;
+    r_code = split_to_non_freed_able(exec_path_content, &paths, ENV_CONTENT_SPLIT);
+    ASSERT_R_CODE(r_code)
+    const struct string* current_path = (struct string*)paths.data;
+
+    struct string exec_name_str;
+    r_code = create_string_from_zero_terminated(exec_name, &exec_name_str);
+    ASSERT_R_CODE_D(r_code, free_dynamic_array(&paths))
+    for(int i = 0; i < paths.size; i++){
+        int exists = 0;
+        (void)check_file_exists_in_directory(current_path, &exec_name_str, &exists, ret); // non critical
+        if(exists){
+            free_dynamic_array(&paths);
+            destroy_string(&exec_name_str);
+            return 0;
+        }
+        current_path++;
+    }
+    free_dynamic_array(&paths);
+    destroy_string(&exec_name_str);
+    return 0;
+}
+
+int check_file_in_pwd(const env* environment, const char* f_name, struct string* ret){
+    struct string f_name_str;
+    int r_code = create_string_from_zero_terminated(f_name, &f_name_str);
+    ASSERT_R_CODE(r_code)
+    struct string path;
+    r_code = find_env(environment, &pwd_as_str, &path);
+    ASSERT_R_CODE_D(r_code, destroy_string(&f_name_str);)
+    int is_exists = 0;
+    r_code = check_file_exists_in_directory(&path, &f_name_str, &is_exists, ret);
+    ASSERT_R_CODE_D(r_code, destroy_string(&f_name_str);destroy_string(&path);)
+    destroy_string(&f_name_str);
+    destroy_string(&path);
+    if(!is_exists){
+        ret->data = 0;
+        ret->size = 0;
     }
     return 0;
 }

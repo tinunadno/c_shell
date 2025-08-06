@@ -74,6 +74,47 @@ int cast_dynamic_to_struct_array(struct dynamic_array *src_arr, struct array *de
     return 0;
 }
 
+void swap(char* a, char* b, size_t size, char* temp) {
+    memcpy(temp, a, size);
+    memcpy(a, b, size);
+    memcpy(b, temp, size);
+}
+
+int quicksort(char* base, int left, int right, size_t size, int (*is_bigger)(const char*, const char*), char* temp) {
+    if (left >= right) return 0;
+
+    int i = left;
+    int j = right;
+    char* pivot = base + ((left + right) / 2) * size;
+
+    while (i <= j) {
+        while (is_bigger(pivot, base + i * size)) i++;
+        while (is_bigger(base + j * size, pivot)) j--;
+        if (i <= j) {
+            if (i != j)
+                swap(base + i * size, base + j * size, size, temp);
+            i++;
+            j--;
+        }
+    }
+
+    quicksort(base, left, j, size, is_bigger, temp);
+    quicksort(base, i, right, size, is_bigger, temp);
+    return 0;
+}
+
+int sort_dynamic_array(struct dynamic_array* arr, int (*is_bigger)(const char*, const char*)) {
+    if (!arr || !arr->data || arr->size == 0 || arr->struct_size <= 0) return 1;
+
+    char* temp = malloc(arr->struct_size);
+    if (!temp) return 2; // error code for malloc failure
+
+    int res = quicksort(arr->data, 0, arr->size - 1, arr->struct_size, is_bigger, temp);
+
+    free(temp);
+    return res;
+}
+
 void free_dynamic_array(struct dynamic_array *arr) {
     free(arr->data);
 }

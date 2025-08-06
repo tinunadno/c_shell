@@ -25,6 +25,12 @@ size_t replace_char(struct string* str, char replaced, char replacement);
 
 size_t find_char(const struct string* str, char sign);
 
+[[nodiscard]]int split_to_non_freed_able(const char* origin, struct dynamic_array* ret, char split_sign);
+
+int is_zero_terminated(const struct string* str);
+
+int compare_zero_terminated(const char* a, const char* b);
+
 void destroy_string(struct string* str);
 
 void destroy_whole_string(struct string* str);

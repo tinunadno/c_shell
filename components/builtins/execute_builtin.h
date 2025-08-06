@@ -4,6 +4,6 @@
 #include "environment_builtins/env_builtins.h"
 #include "utils/string/string.h"
 
-int is_build_in(const char* exec_name);
+int is_build_in(const char* exec_name, int* ret);
 
 [[nodiscard]] int execute_builtin(const char* exec_name, char** args);
