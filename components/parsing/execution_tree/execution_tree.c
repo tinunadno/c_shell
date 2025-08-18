@@ -8,14 +8,9 @@
 #define ASSERT_R_CODE_D(r_code, destructor) if(r_code){ destructor; return r_code;}
 
 #define TOKEN_MAP_SIZE 9
-#define EXM_MAP_SIZE 2
 
 struct token_match{
     enum conditional_token_type type;
-    const char* token_match;
-};
-struct exm_token_match{
-    enum execution_process_manipulation_token type;
     const char* token_match;
 };
 
@@ -25,31 +20,17 @@ const struct token_match token_map[TOKEN_MAP_SIZE] = {
         {STDOUT_NO_ERR_TO_STD_IN,      "1>"},
         {STDOUT_APPEND,                ">>"},
         {PIPE,                         "|"},
-        {STDOUT_TO_STDIN_LEFT ,        "<"},
-        {STDOUT_TO_STDIN_APPEND_LEFT , "<<"},
         {COND_SUCCESS,                 "&&"},
         {COND_FAIL,                    "||"}
 };
 
-const struct exm_token_match exm_token_map[EXM_MAP_SIZE] = {
-        {OPEN_BRACKET, "["},
-        {CLOSED_BRACKET, "]"}
-};
-
-[[nodiscard]]int is_conditional_token(const char* token_ref, enum conditional_token_type* ret){
-    struct string tmp;
-    int r_code = create_string_from_zero_terminated(token_ref, &tmp);
-    ASSERT_R_CODE(r_code)
+enum conditional_token_type is_conditional_token(const char* token_ref){
     for(int i = 0; i < TOKEN_MAP_SIZE; i++){
         if(compare_zero_terminated(token_ref, token_map[i].token_match)) {
-            *ret = token_map[i].type;
-            destroy_string(&tmp);
-            return 0;
+            return token_map[i].type;
         }
     }
-    *ret = COND_INVALID;
-    destroy_string(&tmp);
-    return 0;
+    return COND_INVALID;
 }
 
 [[nodiscard]]int define_non_special_token_type(const env* env_, const char* token_ref, struct string* ret, enum token_type* ret_type) {
@@ -66,7 +47,7 @@ const struct exm_token_match exm_token_map[EXM_MAP_SIZE] = {
     }
 
     r_code = check_file_in_pwd(env_, token_ref, ret);
-    ASSERT_R_CODE(r_code);
+    ASSERT_R_CODE(r_code)
     if(ret->data){
         *ret_type = FILE_;
         return 0;
@@ -86,6 +67,28 @@ void free_execution_node(struct execution_node* e_node) {
     free(e_node->node_args);
 }
 
+struct conditional_token_pos{
+    enum conditional_token_type type;
+    const char** token_pos;
+};
+
+int exec_node_cmp(const char* a, const char* b){
+    struct conditional_token_pos* a_ = (struct conditional_token_pos*)a;
+    struct conditional_token_pos* b_ = (struct conditional_token_pos*)b;
+    int is_a_left = a_->type == STDOUT_TO_STDIN_LEFT || a_->type == STDOUT_TO_STDIN_APPEND_LEFT;
+    int is_b_left = b_->type == STDOUT_TO_STDIN_LEFT || b_->type == STDOUT_TO_STDIN_APPEND_LEFT;
+    if (is_a_left && !is_b_left){
+        return 0;
+    } else if (!is_a_left && is_b_left){
+        return 1;
+    } else {
+        if(is_a_left){
+            return a_->token_pos < b_->token_pos;
+        }
+        return a_->token_pos > b_->token_pos;
+    }
+}
+
 int build_execution_tree(env* env_, const char** input_tokens, struct dynamic_array* execution_tree){
     int r_code = create_dynamic_array(execution_tree, 15, sizeof(struct execution_node));
     ASSERT_R_CODE_D(r_code, free_dynamic_array_with_destructor(execution_tree, (void(*)(char*)) free_execution_node);)
@@ -94,7 +97,7 @@ int build_execution_tree(env* env_, const char** input_tokens, struct dynamic_ar
     enum token_type current_token_type;
     struct string ex_path;
     const char** token = input_tokens;
-    for(; *token != 0 && *token != NULL;){
+    while( *token != 0 ){
         r_code = define_non_special_token_type(env_, *token, &ex_path, &current_token_type);
         ASSERT_R_CODE_D(r_code, free_dynamic_array_with_destructor(execution_tree, (void(*)(char*)) free_execution_node);)
         if(current_token_type == INVALID){
@@ -107,8 +110,7 @@ int build_execution_tree(env* env_, const char** input_tokens, struct dynamic_ar
             if(*token == 0){
                 break;
             }
-            r_code = is_conditional_token(*token, &c_token_type);
-            ASSERT_R_CODE_D(r_code, free_dynamic_array_with_destructor(execution_tree, (void(*)(char*)) free_execution_node);)
+            c_token_type = is_conditional_token(*token);
         }
         token_counter--; // it includes command itself
         struct execution_node e_node;

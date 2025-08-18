@@ -17,53 +17,43 @@ int i_cmp(const char* a, const char* b){
 int main(int argc, char *argv[], char *envp[]) {
 
 
-//    env env_;
-//    (void)initialize_environment((const char**)envp, &env_);
-//    char * test_data = "ls | grep -i asd 2> echo << .cmake";
-//    struct string test;
-//    (void)create_string_from_zero_terminated(test_data, &test);
-//    char** tokenized;
-//    (void)tokenize(&test, &tokenized, ' ');
-//
-//    struct dynamic_array darray;
-//
-//    (void)build_execution_tree(&env_, (const char**)tokenized, &darray);
-//
-//    struct execution_node* e_node = (struct execution_node*)darray.data;
-//
-//    for(int i = 0; i < darray.size; i++){
-//        printf("%s\n", e_node->node_exec.data);
-//        struct string* arg = e_node->node_args;
-//        if(arg == 0){
-//            e_node++;
-//            continue;
-//        }
-//        printf("\t");
-//        while(arg->data != 0){
-//            printf("%s ", arg->data);
-//            arg++;
-//        }
-//        printf("\n");
-//        e_node++;
-//    }
-//    destroy_string(&test);
-//    free(tokenized);
-//    free_dynamic_array_with_destructor(&darray, (void(*)(char*)) free_execution_node);
-//    free_dynamic_array_with_destructor(&env_, (void(*)(char*))destroy_string);
+    env env_;
+    (void)initialize_environment((const char**)envp, &env_);
 
-    int test[10] = {
-            0, 423948, 3,  3, 5234, 6, 2, 5, 2, 123
+    char* path = "/home/yura/Applications/clion/clionProjects/shell/test/test";
+    char* argv_[] = {NULL};
+    struct process_input pinp = {
+            .stdin_fd = -1,
+            .stdout = {
+                    .dd_type = PIPE_,
+                    .fd = -1
+            },
+            .stderr = {
+                    .dd_type = PIPE_,
+                    .fd = -1
+            }
     };
-    struct dynamic_array arr;
-    (void)create_dynamic_array(&arr, 10, sizeof(int));
-    arr.size = 10;
-    arr.data = (char*)&test;
-    (void)sort_dynamic_array(&arr, i_cmp);
 
-    int* asd = (int*)arr.data;
-    for(int i = 0; i < arr.size; i++){
-        printf("%i\n", *(asd++));
-    }
+    (void)execute_process(path, argv_, envp, &pinp);
+
+    struct process_input pinp_ = {
+            .stdin_fd = pinp.stdout.fd,
+            .stdout = {
+                    .dd_type = NONE,
+                    .data = 0
+            },
+            .stderr = {
+                    .dd_type = NONE,
+                    .data = 0
+            }
+    };
+
+    path = "/home/yura/Applications/clion/clionProjects/shell/test/test_";
+
+    (void)execute_process(path, argv_, envp, &pinp_);
+
+//    printf("%s\n", pinp_.stdout.data);
+//    printf("%s\n", pinp_.stderr.data);
 
 //
 //

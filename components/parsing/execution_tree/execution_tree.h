@@ -3,22 +3,17 @@
 #include "utils/string/string.h"
 #include "components/env/env.h"
 
-enum execution_process_manipulation_token{
-    OPEN_BRACKET,
-    CLOSED_BRACKET
-};
-
 enum conditional_token_type{
-    STDOUT_TO_STDIN,
-    STDERR_TO_STDIN,
-    STDOUT_NO_ERR_TO_STD_IN,
-    STDOUT_APPEND,
-    PIPE,
-    STDOUT_TO_STDIN_LEFT,
-    STDOUT_TO_STDIN_APPEND_LEFT,
-    COND_SUCCESS,
-    COND_FAIL,
-    COND_INVALID
+    STDOUT_TO_STDIN = 0,
+    STDERR_TO_STDIN = 1,
+    STDOUT_NO_ERR_TO_STD_IN = 2,
+    STDOUT_APPEND = 3,
+    PIPE = 4,
+    STDOUT_TO_STDIN_LEFT = 5,
+    STDOUT_TO_STDIN_APPEND_LEFT = 6,
+    COND_SUCCESS = 7,
+    COND_FAIL = 8,
+    COND_INVALID = 9
 };
 
 enum token_type{
@@ -38,3 +33,5 @@ struct execution_node{
 void free_execution_node(struct execution_node* e_node);
 
 [[nodiscard]]int build_execution_tree(env* env_, const char** input_tokens, struct dynamic_array* execution_tree);
+
+[[nodiscard]]int execute_tree(env* env_, const struct dynamic_array* execution_tree);

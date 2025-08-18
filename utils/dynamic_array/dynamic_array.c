@@ -80,38 +80,50 @@ void swap(char* a, char* b, size_t size, char* temp) {
     memcpy(b, temp, size);
 }
 
-int quicksort(char* base, int left, int right, size_t size, int (*is_bigger)(const char*, const char*), char* temp) {
+// TODO remove recursion
+int quicksort(char* base, int left, int right, size_t size, int (*is_bigger)(const char*, const char*), char* temp, char* pivot_temp) {
     if (left >= right) return 0;
 
     int i = left;
     int j = right;
     char* pivot = base + ((left + right) / 2) * size;
+    memcpy(pivot_temp, pivot, size);
 
     while (i <= j) {
-        while (is_bigger(pivot, base + i * size)) i++;
-        while (is_bigger(base + j * size, pivot)) j--;
-        if (i <= j) {
-            if (i != j)
-                swap(base + i * size, base + j * size, size, temp);
-            i++;
-            j--;
-        }
+        while (is_bigger(pivot_temp, base + i * size)) i++;
+        while (is_bigger(base + j * size, pivot_temp)) j--;
+        if(i >= j) break;
+        if (i != j)
+            swap(base + i * size, base + j * size, size, temp);
+        i++;
+        j--;
     }
 
-    quicksort(base, left, j, size, is_bigger, temp);
-    quicksort(base, i, right, size, is_bigger, temp);
+    quicksort(base, left, j, size, is_bigger, temp, pivot_temp);
+    quicksort(base, j + 1, right, size, is_bigger, temp, pivot_temp);
     return 0;
 }
 
 int sort_dynamic_array(struct dynamic_array* arr, int (*is_bigger)(const char*, const char*)) {
     if (!arr || !arr->data || arr->size == 0 || arr->struct_size <= 0) return 1;
 
-    char* temp = malloc(arr->struct_size);
-    if (!temp) return 2; // error code for malloc failure
 
-    int res = quicksort(arr->data, 0, arr->size - 1, arr->struct_size, is_bigger, temp);
+    char* temp;
+    char* pivot_buf;
+    int free_temp = 0;
+    if(arr->capacity - arr->size >=2){
+        temp = arr->data + arr->size * arr->struct_size;
+        pivot_buf = temp + arr->struct_size;
+    }else {
+        free_temp = 1;
+        temp = malloc(arr->struct_size * 2);
+        if (!temp) return 2; // TODO add error codes
+        pivot_buf = temp + arr->struct_size;
+    }
 
-    free(temp);
+    int res = quicksort(arr->data, 0, arr->size - 1, arr->struct_size, is_bigger, temp, pivot_buf);
+
+    if(free_temp)free(temp);
     return res;
 }
 

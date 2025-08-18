@@ -3,11 +3,23 @@
 #include <stdint-gcc.h>
 #include "../string/string.h"
 
-struct process_return{
-    int process_exit_code;
-    struct string process_std_out;
+enum data_dest_type{
+    PIPE_,
+    STRING,
+    NONE
 };
 
-[[nodiscard]] int execute_process(const char* path, char* const argv[], char* const envp[], struct process_return* pr_ret);
+struct data_destination{
+    enum data_dest_type dd_type;
+    union{
+        int fd;
+        char* data;
+    };
+};
 
-void destruct_process_return(struct process_return* pr_ret);
+struct process_input{
+    int stdin_fd;
+    struct data_destination stdout, stderr;
+};
+
+[[nodiscard]] int execute_process(const char* path, char* const argv[], char* const envp[], struct process_input* p_inp);

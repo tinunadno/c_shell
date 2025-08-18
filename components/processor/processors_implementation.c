@@ -60,65 +60,10 @@ char* env_data[4] = {
 };
 
 int execute_processor(const struct processor_data_unit* input_du, struct processor_data_unit* output_du){
-    ASSERT_PROC_CODE(input_du->data_unit_special_code, EXECUTOR_CODE)
-    struct string exec_path;
-    struct string exec_name;
-    int r_code = create_string_from_zero_terminated(*(char**)(input_du->proc_data), &exec_name);
-    ASSERT_R_CODE(r_code)
-    r_code = create_string(path.size - 1 + exec_name.size, &exec_path, 0);
-    ASSERT_R_CODE(r_code)
-    memcpy(exec_path.data, path.data, path.size - 1);
-    memcpy(exec_path.data + path.size - 1, exec_name.data, exec_name.size);
-    int ret = file_exists(&exec_path, 0);
-    if(!ret){
-        perror("Command ");
-        perror(exec_name.data);
-        perror(" not found\n");
-    }
-    struct process_return* pr_ret = malloc(sizeof(struct process_return));
-    if(!pr_ret){
-        return 1; // TODO add error codes
-    }
-    r_code = execute_process(exec_path.data, (char**)input_du->proc_data, env_data, pr_ret);
-    ASSERT_R_CODE(r_code)
-    destroy_string(&exec_path);
-    destroy_string(&exec_name);
-    output_du->proc_data = (char*)pr_ret;
-    output_du->data_unit_special_code = RESULT_PRINT_CODE;
-    output_du->destructor = (void(*)(char*))destruct_process_return;
-    return 0;
 }
 
 int result_print_processor(const struct processor_data_unit* input_du, struct processor_data_unit* output_du){
-    ASSERT_PROC_CODE(input_du->data_unit_special_code, RESULT_PRINT_CODE)
-    printf("PROCESS RETURN CODE: %d\n", ((struct process_return*)input_du->proc_data)->process_exit_code);
-    printf("PROCESS STDOUT:\n%s", ((struct process_return*)input_du->proc_data)->process_std_out.data);
-    output_du->data_unit_special_code = CHAIN_END_CODE;
-    output_du->proc_data = 0;
-    output_du->destructor = 0;
-    return 0;
 }
 
 int execute_processor_chain(const struct array* processor_chain){
-    struct processor_data_unit chain_node_input = {
-            CHAIN_BEGIN_CODE, 0, 0
-    };
-    struct processor_data_unit chain_node_output = {
-            INVALID_CODE, 0, 0
-    };
-    struct processors_implementation* pi = (struct processors_implementation*)processor_chain->data;
-    for(size_t i = 0; i < processor_chain->array_size; i++){
-        int r_code = pi->process(&chain_node_input, &chain_node_output);
-        if(r_code){
-            printf("NODE WITH CODE %i exited with non zero exit code", chain_node_input.data_unit_special_code);
-            FREE_PROCESSOR_DATA_UNIT(chain_node_output);
-            FREE_PROCESSOR_DATA_UNIT(chain_node_input);
-            return 1; // TODO add error codes
-        }
-        FREE_PROCESSOR_DATA_UNIT(chain_node_input);
-        memcpy(&chain_node_input, &chain_node_output, sizeof(struct processor_data_unit));
-        pi++;
-    }
-    FREE_PROCESSOR_DATA_UNIT(chain_node_output);
-    return 0;
 }
