@@ -29,9 +29,11 @@ int main(int argc, char *argv[], char *envp[]) {
                     .fd = -1
             },
             .stderr = {
-                    .dd_type = PIPE_,
+                    .dd_type = NONE,
                     .fd = -1
-            }
+            },
+            .merge_output = 1,
+            .exit_code = 0
     };
 
     (void)execute_process(path, argv_, envp, &pinp);
@@ -45,12 +47,16 @@ int main(int argc, char *argv[], char *envp[]) {
             .stderr = {
                     .dd_type = NONE,
                     .data = 0
-            }
+            },
+            .merge_output = 1,
+            .exit_code = 0
     };
 
     path = "/home/yura/Applications/clion/clionProjects/shell/test/test_";
 
     (void)execute_process(path, argv_, envp, &pinp_);
+
+    printf("%i", pinp.exit_code);
 
 //    printf("%s\n", pinp_.stdout.data);
 //    printf("%s\n", pinp_.stderr.data);
