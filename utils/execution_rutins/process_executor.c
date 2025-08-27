@@ -19,7 +19,7 @@ static int read_pipe(int fd, char **dest) {
             buf = tmp;
         }
     }
-    if (n < 0) { // ошибка read
+    if (n < 0) {
         free(buf);
         return 2;
     }
@@ -79,32 +79,25 @@ int execute_process(const char* path, char* const argv[],
 //            close(fd_stderr[1]);
         }
 
-        if (p_inp->stdout.dd_type == PIPE_ || p_inp->stdout.dd_type == STRING || p_inp->merge_output){
-            close(fd_stdout[0]);
-//            close(fd_stdout[1]);
-        }
-
         execve(path, argv, envp);
         perror("Failed to execute child process");
         _exit(127);
     }
 
-    if (p_inp->stdout.dd_type == PIPE_ || p_inp->stdout.dd_type == STRING) {
-        close(fd_stdout[1]);
-    }
-    if (!p_inp->merge_output && (p_inp->stderr.dd_type == PIPE_ || p_inp->stderr.dd_type == STRING)) {
-        close(fd_stderr[1]);
-    }
 
-    int status;
-    if (waitpid(pid, &status, 0) == -1) {
-        return 3;
-    }
+    if(p_inp->stdout.dd_type != PIPE_ || p_inp->stderr.dd_type != PIPE_) {
+        int status;
+        if (waitpid(pid, &status, 0) == -1) {
+            return 3;
+        }
 
-    if (WIFEXITED(status)) {
-        p_inp->exit_code = WEXITSTATUS(status);
-    } else if (WIFSIGNALED(status)) {
-        p_inp->exit_code = 128 + WTERMSIG(status);
+        if (WIFEXITED(status)) {
+            p_inp->exit_code = WEXITSTATUS(status);
+        } else if (WIFSIGNALED(status)) {
+            p_inp->exit_code = 128 + WTERMSIG(status);
+        } else {
+            p_inp->exit_code = -1;
+        }
     } else {
         p_inp->exit_code = -1;
     }
@@ -114,7 +107,7 @@ int execute_process(const char* path, char* const argv[],
         close(fd_stdout[0]);
     }
 
-    if (!p_inp->merge_output && p_inp->stderr.dd_type == STRING) {
+    if (p_inp->stderr.dd_type == STRING) {
         read_pipe(fd_stderr[0], &p_inp->stderr.data);
         close(fd_stderr[0]);
     }

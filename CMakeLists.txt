@@ -30,7 +30,12 @@ add_executable(${TARGET_NAME} main.c
         components/parsing/execution_tree/execution_tree.h
         components/builtins/execute_builtin.c
         components/builtins/execute_builtin.h
-        components/parsing/execution_tree/execution_tree.c)
+        components/parsing/execution_tree/execution_tree.c
+        components/parsing/execution_tree/execution_tree_execution.c
+        components/parsing/execution_tree/execution_utils/execution_utils.h
+        components/parsing/execution_tree/execution_utils/execution_utils.c
+        components/parsing/execution_tree/execution_impl/execution_impl.h
+        components/parsing/execution_tree/execution_impl/execution_impl.c)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR})

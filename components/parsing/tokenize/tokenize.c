@@ -1,8 +1,6 @@
-#include <malloc.h>
 #include "tokenize.h"
 
 #include <stdlib.h>
-#include <string.h>
 #include <stdbool.h>
 
 int tokenize(struct string* str, char*** ret, char split_char) {
