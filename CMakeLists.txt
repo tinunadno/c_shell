@@ -4,6 +4,8 @@ project(${TARGET_NAME} C)
 
 set(CMAKE_C_STANDARD 11)
 
+add_compile_definitions("_GNU_SOURCE")
+
 add_executable(${TARGET_NAME} main.c
         utils/execution_rutins/process_executor.h
         utils/execution_rutins/process_executor.c
@@ -19,23 +21,21 @@ add_executable(${TARGET_NAME} main.c
         utils/file_system_api/fs_api.h
         utils/file_system_api/fs_api.c
         components/env/env.c
-        components/parsing/tokenize/tokenize.c
-        components/parsing/tokenize/tokenize.h
+        components/command_execution/tokenize/tokenize.c
+        components/command_execution/tokenize/tokenize.h
         components/processor/processors_implementation.c
         components/processor/processor.h
         components/builtins/environment_builtins/env_builtins.h
         components/builtins/environment_builtins/env_builtins.c
         components/builtins/directories_builtins/dirs_builtins.c
         components/builtins/directories_builtins/dirs_builtins.h
-        components/parsing/execution_tree/execution_tree.h
+        components/command_execution/execution_tree/execution_tree.h
         components/builtins/execute_builtin.c
         components/builtins/execute_builtin.h
-        components/parsing/execution_tree/execution_tree.c
-        components/parsing/execution_tree/execution_tree_execution.c
-        components/parsing/execution_tree/execution_utils/execution_utils.h
-        components/parsing/execution_tree/execution_utils/execution_utils.c
-        components/parsing/execution_tree/execution_impl/execution_impl.h
-        components/parsing/execution_tree/execution_impl/execution_impl.c)
+        components/command_execution/execution_tree/execution_tree.c
+        components/command_execution/execution_tree/execution_tree_execution.c
+        utils/file_utils/file_utils.h
+        utils/file_utils/file_utils.c)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR})

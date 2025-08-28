@@ -4,7 +4,7 @@
 #include "../string/string.h"
 
 enum data_dest_type{
-    PIPE_,
+    PIPE_DT,
     STRING,
     NONE
 };

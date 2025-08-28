@@ -32,7 +32,7 @@ int execute_process(const char* path, char* const argv[],
                     char* const envp[], struct process_input* p_inp){
     int fd_stdout[2], fd_stderr[2];
 
-    if (p_inp->stdout.dd_type == PIPE_ || p_inp->stdout.dd_type == STRING) {
+    if (p_inp->stdout.dd_type == PIPE_DT || p_inp->stdout.dd_type == STRING) {
         if (pipe(fd_stdout) == -1){
             return 1;
         }
@@ -41,7 +41,7 @@ int execute_process(const char* path, char* const argv[],
 
     // if stdout & stderr aren't merged, creating separated 4 stderr
     if (!p_inp->merge_output &&
-        (p_inp->stderr.dd_type == PIPE_ || p_inp->stderr.dd_type == STRING)) {
+        (p_inp->stderr.dd_type == PIPE_DT || p_inp->stderr.dd_type == STRING)) {
         if (pipe(fd_stderr) == -1) {
             return 1;
         }
@@ -50,11 +50,11 @@ int execute_process(const char* path, char* const argv[],
 
     pid_t pid = fork();
     if (pid == -1) {
-        if (p_inp->stdout.dd_type == PIPE_ || p_inp->stdout.dd_type == STRING) {
+        if (p_inp->stdout.dd_type == PIPE_DT || p_inp->stdout.dd_type == STRING) {
             close(fd_stdout[0]); close(fd_stdout[1]);
         }
         if (!p_inp->merge_output &&
-            (p_inp->stderr.dd_type == PIPE_ || p_inp->stderr.dd_type == STRING)) {
+            (p_inp->stderr.dd_type == PIPE_DT || p_inp->stderr.dd_type == STRING)) {
             close(fd_stderr[0]); close(fd_stderr[1]);
         }
         return 2;
@@ -66,14 +66,14 @@ int execute_process(const char* path, char* const argv[],
             close(p_inp->stdin_fd);
         }
 
-        if (p_inp->stdout.dd_type == PIPE_ || p_inp->stdout.dd_type == STRING) {
+        if (p_inp->stdout.dd_type == PIPE_DT || p_inp->stdout.dd_type == STRING) {
             dup2(fd_stdout[1], STDOUT_FILENO);
         }
 
         if (p_inp->merge_output) {
             // stderr -> stdout
             dup2(fd_stdout[1], STDERR_FILENO);
-        } else if (p_inp->stderr.dd_type == PIPE_ || p_inp->stderr.dd_type == STRING) {
+        } else if (p_inp->stderr.dd_type == PIPE_DT || p_inp->stderr.dd_type == STRING) {
             dup2(fd_stderr[1], STDERR_FILENO);
             close(fd_stderr[0]);
 //            close(fd_stderr[1]);
@@ -85,7 +85,7 @@ int execute_process(const char* path, char* const argv[],
     }
 
 
-    if(p_inp->stdout.dd_type != PIPE_ || p_inp->stderr.dd_type != PIPE_) {
+    if(p_inp->stdout.dd_type != PIPE_DT || p_inp->stderr.dd_type != PIPE_DT) {
         int status;
         if (waitpid(pid, &status, 0) == -1) {
             return 3;

@@ -7,27 +7,10 @@
 #define ASSERT_R_CODE(r_code) if(r_code) return r_code;
 #define ASSERT_R_CODE_D(r_code, destructor) if(r_code){ destructor; return r_code;}
 
-#define TOKEN_MAP_SIZE 7
-
-struct token_match{
-    enum conditional_token_type type;
-    const char* token_match;
-};
-
-const struct token_match token_map[TOKEN_MAP_SIZE] = {
-        {STDOUT_TO_STDIN,              ">"},
-        {STDERR_TO_STDIN,              "2>"},
-        {STDOUT_NO_ERR_TO_STD_IN,      "1>"},
-        {STDOUT_APPEND,                ">>"},
-        {PIPE,                         "|"},
-        {COND_SUCCESS,                 "&&"},
-        {COND_FAIL,                    "||"}
-};
-
 enum conditional_token_type is_conditional_token(const char* token_ref){
-    for(int i = 0; i < TOKEN_MAP_SIZE; i++){
-        if(compare_zero_terminated(token_ref, token_map[i].token_match)) {
-            return token_map[i].type;
+    for(int i = 0; i < CONDITIONAL_TOKEN_MAP_SIZE - 1; i++){ // not including COND_INVALID
+        if(compare_zero_terminated(token_ref, conditional_token_map[i].token_match)) {
+            return conditional_token_map[i].type;
         }
     }
     return COND_INVALID;

@@ -48,7 +48,7 @@ int main(int argc, char *argv[], char *envp[]) {
 //    struct process_input pinp = {
 //            .stdin_fd = -1,
 //            .stdout = {
-//                    .dd_type = PIPE_,
+//                    .dd_type = PIPE_DT,
 //                    .fd = -1
 //            },
 //            .stderr = {
