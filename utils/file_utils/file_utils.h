@@ -15,8 +15,6 @@ struct mapped_file{
 
 [[nodiscard]]int close_file_from_ptr(struct mapped_file* file_data);
 
-[[nodiscard]]int copy_file_to_file(int fd_src, int fd_dst);
-
-[[nodiscard]]int append_file_to_file(int fd_src, const char* fn_dst);
+[[nodiscard]]int copy_file_to_file(int fd_src, int fd_dst, int append);
 
 [[nodiscard]]int write_to_file(const char* fn_dst, const char* data, size_t data_size, int append);

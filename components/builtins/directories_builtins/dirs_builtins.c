@@ -7,6 +7,9 @@
 #define ASSERT_R_CODE(r_code) if(r_code) return r_code;
 
 int change_work_dir(env* env_, const char* args){
+    if(args == 0){
+        return 1; // TODO add error codes
+    }
     if(!chdir(args)){
         char* old_pwd;
         int r_code = find_env_from_raw_char(env_, PWD, &old_pwd);

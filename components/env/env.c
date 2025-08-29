@@ -18,7 +18,8 @@ int find_env(const env *environment, const struct string *env_name, struct strin
     for (size_t i = 0; i < environment->size; i++) {
         size_t sign_pos;
         int r_code = compare_to_sign(env_name, current_str++, '=', &sign_pos);
-        if (r_code) {
+        ASSERT_R_CODE(r_code)
+        if (sign_pos != (size_t)-1) {
             return create_string_from_zero_terminated(
                     ((struct string *) environment->data + i)->data + sign_pos + 1, ret);
         }
@@ -39,7 +40,8 @@ int find_env_as_raw_char(const env *environment, const struct string *env_name, 
 
         size_t sign_pos;
         int r_code = compare_to_sign(env_name, current_str++, '=', &sign_pos);
-        if (r_code) {
+        ASSERT_R_CODE(r_code)
+        if (sign_pos != (size_t)-1) {
             *ret = ((struct string *) environment->data + i)->data + sign_pos + 1;
             return 0;
         }
@@ -129,15 +131,13 @@ int check_if_executable(const env* environment, const char* exec_name, struct st
 
 int check_file_in_pwd(const env* environment, const char* f_name, struct string* ret){
     struct string f_name_str;
-    int r_code = create_string_from_zero_terminated(f_name, &f_name_str);
-    ASSERT_R_CODE(r_code)
+    create_string_wrapper_from_zero_terminated((char*)f_name, &f_name_str);
     struct string path;
-    r_code = find_env(environment, &pwd_as_str, &path);
+    int r_code = find_env(environment, &pwd_as_str, &path);
     ASSERT_R_CODE_D(r_code, destroy_string(&f_name_str);)
     int is_exists = 0;
     r_code = check_file_exists_in_directory(&path, &f_name_str, &is_exists, ret);
     ASSERT_R_CODE_D(r_code, destroy_string(&f_name_str);destroy_string(&path);)
-    destroy_string(&f_name_str);
     destroy_string(&path);
     if(!is_exists){
         ret->data = 0;
@@ -148,11 +148,11 @@ int check_file_in_pwd(const env* environment, const char* f_name, struct string*
 
 // its a pointer to an array of char* pointers
 int get_env_as_char_array(const env *environment, char ***ret) {
-    *ret = malloc(environment->size * sizeof(char *) + 1);
-    *ret[environment->size] = 0;
+    *ret = malloc((environment->size + 1) * sizeof(char *));
     if (!*ret) {
         return 1; // TODO add error codes
     }
+    *(*ret + environment->size) = 0;
     struct string *current_str = (struct string *) environment->data;
     for (size_t i = 0; i < environment->size; i++) {
         *(*ret + i) = (current_str++)->data;

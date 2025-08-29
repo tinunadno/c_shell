@@ -29,7 +29,7 @@ static int(*builtin_impl[BUILTINS_COUNT])(env* env_, const char* args)= {
         show_dirs
 };
 
-int is_build_in(const char* exec_name, int* ret){
+int is_build_in(const char* exec_name){
     size_t idx = find_array_match(&builtins_names, (char *)exec_name,
                                   (int (*)(const char *, const char *)) compare_zero_terminated);
     if (idx == (size_t)(-1)) {
@@ -38,11 +38,11 @@ int is_build_in(const char* exec_name, int* ret){
     return 1;
 }
 
-//int execute_builtin(const char* exec_name, const char** args, env* env_) {
-//    size_t idx = find_array_match(&builtins_names, (char *)exec_name,
-//                                  (int (*)(const char *, const char *)) compare_zero_terminated);
-//    if (idx == (size_t)(-1)) {
-//        return 1; // TODO add error codes
-//    }
-//    return builtin_impl[idx](env_, args);
-//}
+int execute_builtin(const char* exec_name, const char* args, env* env_) {
+    size_t idx = find_array_match(&builtins_names, (char *)exec_name,
+                                  (int (*)(const char *, const char *)) compare_zero_terminated);
+    if (idx == (size_t)(-1)) {
+        return 1; // TODO add error codes
+    }
+    return builtin_impl[idx](env_, args);
+}

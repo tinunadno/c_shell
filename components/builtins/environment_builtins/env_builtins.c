@@ -63,6 +63,9 @@ int export_env_no_parse(env* env_, const char* name, const char* val, int overri
 }
 
 int export_env(env* env_, const char* args){
+    if(args == 0){
+        return 1; // TODO add error codes
+    }
     size_t name_size = 0;
     const char* current_ptr = args;
     for(;*current_ptr != ENV_SPLIT; current_ptr++) {name_size++;}
@@ -76,6 +79,9 @@ int export_env(env* env_, const char* args){
 }
 
 int unset_env(env* env_, const char* args){
+    if(args == 0){
+        return 1; // TODO add error codes
+    }
     size_t env_idx;
     int r_code = find_env_index(env_, args, &env_idx);
     if(r_code){

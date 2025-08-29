@@ -30,7 +30,8 @@ static int read_pipe(int fd, char **dest) {
 
 int execute_process(const char* path, char* const argv[],
                     char* const envp[], struct process_input* p_inp){
-    int fd_stdout[2], fd_stderr[2];
+    int fd_stdout[2] = {-1, -1};
+    int fd_stderr[2] = {-1, -1};
 
     if (p_inp->stdout.dd_type == PIPE_DT || p_inp->stdout.dd_type == STRING) {
         if (pipe(fd_stdout) == -1){
@@ -83,7 +84,12 @@ int execute_process(const char* path, char* const argv[],
         perror("Failed to execute child process");
         _exit(127);
     }
-
+    if (p_inp->stdout.dd_type == PIPE_DT || p_inp->stdout.dd_type == STRING) {
+        close(fd_stdout[1]);
+    }
+    if (!p_inp->merge_output && (p_inp->stderr.dd_type == PIPE_DT || p_inp->stderr.dd_type == STRING)) {
+        close(fd_stderr[1]);
+    }
 
     if(p_inp->stdout.dd_type != PIPE_DT || p_inp->stderr.dd_type != PIPE_DT) {
         int status;

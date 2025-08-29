@@ -29,14 +29,13 @@ add_executable(${TARGET_NAME} main.c
         components/builtins/environment_builtins/env_builtins.c
         components/builtins/directories_builtins/dirs_builtins.c
         components/builtins/directories_builtins/dirs_builtins.h
-        components/command_execution/execution_tree/execution_tree.h
+        components/command_execution/command_execution_impl/execute_command.h
         components/builtins/execute_builtin.c
         components/builtins/execute_builtin.h
-        components/command_execution/execution_tree/execution_tree.c
-        components/command_execution/execution_tree/execution_tree_execution.c
+        components/command_execution/command_execution_impl/execute_command.c
         utils/file_utils/file_utils.h
         utils/file_utils/file_utils.c
-        components/command_execution/execution_tree/token_maps.c)
+        components/command_execution/command_execution_impl/token_maps.c)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR})

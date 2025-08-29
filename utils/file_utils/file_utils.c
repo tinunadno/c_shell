@@ -3,6 +3,9 @@
 #include <sys/stat.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#include <stdio.h>
+#include <errno.h>
+#include <memory.h>
 
 int get_fd(const char* file_name, int* dst, int options, int permissions){
     int fd = open(file_name, options, permissions);
@@ -43,57 +46,144 @@ int close_file_from_ptr(struct mapped_file* file_data){
 }
 
 #ifdef _GNU_SOURCE
-int copy_file_via_copy_file_range(int fd_src, int fd_dst){
+int copy_file_via_copy_file_range(int fd_src, int fd_dst, int append_mode) {
     off_t off_in = 0;
     off_t off_out = 0;
     ssize_t n;
+    struct stat st_src;
 
-    while ((n = copy_file_range(fd_src, &off_in, fd_dst,
-                                &off_out, 1024*1024, 0)) > 0) {}
+    if (fstat(fd_src, &st_src) == -1) {
+        fprintf(stderr, "fstat failed with errno %d: %s\n",
+                errno, strerror(errno));
+        return 1;
+    }
+    if (append_mode) {
+        off_out = lseek(fd_dst, 0, SEEK_END);
+        if (off_out == -1) {
+            fprintf(stderr, "lseek failed with errno %d: %s\n",
+                    errno, strerror(errno));
+            return 1;
+        }
+    }
 
-    if (n == -1) { // copy file range failed
-        return 1; // TODO add error codes
+    off_t remaining = st_src.st_size;
+
+    while (remaining > 0) {
+        size_t to_copy = (remaining > 1024*1024) ? 1024*1024 : remaining;
+
+        n = copy_file_range(fd_src, &off_in, fd_dst, &off_out, to_copy, 0);
+
+        if (n == -1) {
+            fprintf(stderr, "copy_file_range failed with errno %d: %s\n",
+                    errno, strerror(errno));
+            return 1;
+        }
+
+        if (n == 0) break;
+        remaining -= n;
     }
 
     return 0;
 }
 #else
 #include <sys/sendfile.h>
-int copy_file_via_sendfile(int fd_src, int fd_dst) {
-    struct stat st;
-    fstat(fd_src, &st);
-
-    off_t offset = 0;
+int copy_file_via_sendfile(int fd_src, int fd_dst, int append) {
+    struct stat st_src;
+    off_t original_src_pos, original_dst_pos;
     ssize_t total_copied = 0;
 
-    while (total_copied < st.st_size) {
-        ssize_t sent = sendfile(fd_dst, fd_src, &offset, st.st_size - total_copied);
-        if (sent == -1) {
-            if (errno == EINTR) continue;
-            return 1; // TODO add error codes
+    original_src_pos = lseek(fd_src, 0, SEEK_CUR);
+    original_dst_pos = lseek(fd_dst, 0, SEEK_CUR);
+
+    if (original_src_pos == -1 || original_dst_pos == -1) {
+        perror("lseek failed to get current position");
+        return 1;
+    }
+
+    if (fstat(fd_src, &st_src) == -1) {
+        perror("fstat failed");
+        return 1;
+    }
+
+    if (lseek(fd_src, 0, SEEK_SET) == -1) {
+        perror("lseek failed for source file");
+        return 1;
+    }
+
+    if (append) {
+        if (lseek(fd_dst, 0, SEEK_END) == -1) {
+            perror("lseek failed for destination file (append mode)");
+            lseek(fd_src, original_src_pos, SEEK_SET);
+            return 1;
         }
-        if (sent == 0) break;
+    } else {
+        if (lseek(fd_dst, 0, SEEK_SET) == -1) {
+            perror("lseek failed for destination file");
+            lseek(fd_src, original_src_pos, SEEK_SET);
+            return 1;
+        }
+        if (ftruncate(fd_dst, 0) == -1) {
+            perror("ftruncate failed");
+            lseek(fd_src, original_src_pos, SEEK_SET);
+            lseek(fd_dst, original_dst_pos, SEEK_SET);
+            return 1;
+        }
+    }
+
+    off_t offset = 0;
+
+    while (total_copied < st_src.st_size) {
+        ssize_t sent = sendfile(fd_dst, fd_src, &offset, st_src.st_size - total_copied);
+
+        if (sent == -1) {
+            if (errno == EINTR) {
+                continue;
+            }
+
+            if (errno == EINVAL) {
+                fprintf(stderr, "sendfile not supported, falling back to read/write\n");
+                lseek(fd_src, 0, SEEK_SET);
+                if (append) {
+                    lseek(fd_dst, 0, SEEK_END);
+                } else {
+                    lseek(fd_dst, 0, SEEK_SET);
+                    ftruncate(fd_dst, 0);
+                }
+                return 1;
+            }
+
+            fprintf(stderr, "sendfile failed: %s\n", strerror(errno));
+            break;
+        }
+
+        if (sent == 0) {
+            break;
+        }
+
         total_copied += sent;
+    }
+
+    lseek(fd_src, original_src_pos, SEEK_SET);
+    lseek(fd_dst, original_dst_pos, SEEK_SET);
+
+    if (total_copied != st_src.st_size) {
+        fprintf(stderr, "Incomplete copy: %zd of %ld bytes copied\n",
+                total_copied, st_src.st_size);
+        return 1;
     }
 
     return 0;
 }
 #endif
 
-int copy_file_to_file(int fd_src, int fd_dst){
+int copy_file_to_file(int fd_src, int fd_dst, int append){
 #ifdef _GNU_SOURCE
-    return copy_file_via_copy_file_range(fd_src, fd_dst);
+    return copy_file_via_copy_file_range(fd_src, fd_dst, append);
 #else
-    return copy_file_via_sendfile(fd_src, fd_dst);
+    return copy_file_via_sendfile(fd_src, fd_dst, append);
 #endif
 }
 
-int append_file_to_file(int fd_src, const char* fn_dst){
-    int fd_dst;
-    int r_code = get_fd(fn_dst, &fd_dst, O_WRONLY | O_CREAT | O_APPEND, 0664);
-    if(r_code){return r_code;}
-    return copy_file_to_file(fd_src, fd_dst);
-}
 
 int write_to_file(const char* fn_dst, const char* data, size_t data_size, int append){
     int fd_dst;

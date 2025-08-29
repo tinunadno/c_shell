@@ -6,6 +6,8 @@
 enum data_dest_type{
     PIPE_DT,
     STRING,
+    EXIT_CODE_SUCCESS,
+    EXIT_CODE_FAIL,
     NONE
 };
 

@@ -109,7 +109,7 @@ int compare_to_sign(const struct string* a, const struct string* b, const char s
             // Мы должны были совпасть до этого символа
             // i — это индекс stop_sign, но мы не сравнивали его
             // Значит, совпали первые i символов
-            if (i == a->size) {
+            if (i < a->size) {
                 *ret = i;  // индекс stop_sign (не включая его)
             } else {
                 *ret = (size_t)-1;  // a длиннее, чем часть до stop_sign
