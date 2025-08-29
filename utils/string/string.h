@@ -12,6 +12,8 @@ struct string{
 
 [[nodiscard]] int create_string_from_zero_terminated(const char* src, struct string* dst);
 
+void create_string_wrapper_from_zero_terminated(char* src, struct string* dst);
+
 [[nodiscard]] int compare_strings(const struct string* a, const struct string* b); // returns 0 or 1 as false or true
 
 int compare_to_sign(const struct string* a, const struct string* b, const char stop_sign, size_t* ret);
@@ -30,6 +32,8 @@ size_t find_char(const struct string* str, char sign);
 int is_zero_terminated(const struct string* str);
 
 int compare_zero_terminated(const char* a, const char* b);
+
+int compare_zero_terminated_and_len(const char* a, const char* b, size_t size);
 
 void destroy_string(struct string* str);
 

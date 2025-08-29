@@ -10,7 +10,6 @@ struct mapped_file{
 
 [[nodiscard]]int get_fd(const char* file_name, int* dst, int options, int permissions);
 
-void close_file_from_fd(int fd);
 
 [[nodiscard]]int read_file(const char* f_name, struct mapped_file* dst);
 

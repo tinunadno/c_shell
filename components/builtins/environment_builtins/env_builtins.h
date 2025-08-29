@@ -2,8 +2,10 @@
 
 #include "components/env/env.h"
 
-[[nodiscard]] int print_env(char** args);
+[[nodiscard]] int print_env(env* env_, const char* args);
 
-[[nodiscard]] int export_env(char** args);
+[[nodiscard]] int export_env_no_parse(env* env_, const char* name, const char* val, int override);
 
-[[nodiscard]] int unset_env(char** args);
+[[nodiscard]] int export_env(env* env_, const char* args);
+
+[[nodiscard]] int unset_env(env* env_, const char* args);

@@ -1,6 +1,6 @@
 // its execution of execution tree :D
 #include <stdio.h>
-#include <bits/fcntl-linux.h>
+#include <fcntl.h>
 #include "execution_tree.h"
 #include "utils/execution_rutins/process_executor.h"
 #include "utils/file_utils/file_utils.h"
@@ -54,16 +54,10 @@ const struct token_allowed_data_types token_outputs_allows[TOKEN_MAP_SIZE] = {
         {INVALID, 0, 0}
 };
 
-struct node_output_data_char{
-    size_t size; // if 0 or -1 - it's zero terminated, else sized
-    char* data;
-};
-
 struct execution_output{
     enum data_dest_type ddt;
-    void (*destructor)(char*);
     int data_fd;
-    struct node_output_data_char output_char;
+    char* data;
 };
 
 [[nodiscard]]int get_node_output_data_type(const struct execution_node* n1, const struct execution_node* n2, enum data_dest_type* ret){
@@ -101,14 +95,41 @@ struct execution_output{
         return 0;
     }
     if(prev_output->ddt == STRING){
-        return write_to_file(node->node_exec.data, prev_output->output_char.data,
-                             prev_output->output_char.size, (node->condition_type == STDOUT_FILE_APPEND ? 1 : 0));
+        return write_to_file(node->node_exec.data, prev_output->data,
+                             0, (node->condition_type == STDOUT_FILE_APPEND ? 1 : 0));
+    }
+    if(node->node_type == NON_EXISTING_FILE){
+        printf("for node of type %s (%s) condition %s is not allowed!",
+               token_map[node->node_type].token_match, node->node_exec.data,
+               conditional_token_map[node->condition_type].token_match);
+        return 1;
     }
     if(next_node->ddt == PIPE_DT){
         return get_fd(node->node_exec.data, &next_node->data_fd, O_RDONLY, 0);
     }
-    if(next_node->ddt == STRING){
-        return
+    printf("for node of type %s (%s) condition %s is not allowed!",
+           token_map[node->node_type].token_match, node->node_exec.data,
+           conditional_token_map[node->condition_type].token_match);
+    return 1; // TODO add error codes
+}
+
+[[nodiscard]] int resolve_builtin_rutins(const struct execution_node* node){
+    if(node->condition_type != COND_INVALID){
+        printf("for node of type %s (%s) condition %s is not allowed!",
+               token_map[node->node_type].token_match, node->node_exec.data,
+               conditional_token_map[node->condition_type].token_match);
+        return 1; // TODO add error codes
+    }
+    // TODO execute me
+    return 0;
+}
+
+[[nodiscard]] int resolve_executable_rutins(const struct execution_node* node, const struct execution_output* prev_output,
+                                            struct execution_output* next_node) {
+    if(prev_output->ddt == STRING){
+        printf("for node of type %s (%s) input STRING is not allowed!",
+               token_map[node->node_type].token_match, node->node_exec.data);
+        return 1;
     }
 }
 

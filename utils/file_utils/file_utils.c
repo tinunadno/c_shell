@@ -2,9 +2,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/mman.h>
-#include <fcntl.h>
 #include <unistd.h>
-#include <errno.h>
 
 int get_fd(const char* file_name, int* dst, int options, int permissions){
     int fd = open(file_name, options, permissions);
@@ -21,13 +19,13 @@ int read_file(const char* f_name, struct mapped_file* dst){
     if(r_code) {return r_code;}
     struct stat sb;
     if(fstat(fd, &sb) == -1){
-        close_file_from_fd(fd);
+        close(fd);
         return 1; // TODO add error codes
     }
     size_t file_size = sb.st_size;
     char* mapped_data = mmap(NULL, file_size, PROT_READ, MAP_PRIVATE, fd, 0);
     if(mapped_data == MAP_FAILED){
-        close_file_from_fd(fd);
+        close(fd);
         return 1; // TODO add error codes
     }
     dst->data = mapped_data;
@@ -106,6 +104,6 @@ int write_to_file(const char* fn_dst, const char* data, size_t data_size, int ap
     ssize_t result = write(fd_dst, data, data_size);
     close(fd_dst);
 
-    return (result == (ssize_t)len) ? 0 : -1;
+    return (result == (ssize_t)data_size) ? 0 : -1;
 }
 

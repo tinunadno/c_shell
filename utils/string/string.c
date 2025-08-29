@@ -48,6 +48,13 @@ int create_string_from_zero_terminated(const char* src, struct string* dst){
     return 0;
 }
 
+void create_string_wrapper_from_zero_terminated(char* src, struct string* dst) {
+    size_t size = 0;
+    for(const char* ptr = src; *ptr != '\0'; ptr++) {size++;}
+    dst->data = src;
+    dst->size = size;
+}
+
 int compare_strings(const struct string* a, const struct string* b){
     for(size_t i = 0; i < a->size && i < b->size; i++){
         char a_i = *(a->data + i);
@@ -65,30 +72,71 @@ int compare_strings(const struct string* a, const struct string* b){
     return 1;
 }
 
-int compare_to_sign(const struct string* a, const struct string* b, const char stop_sign, size_t* ret){
+int compare_to_sign(const struct string* a, const struct string* b, const char stop_sign, size_t* ret) {
+    // Проверка на NULL
+    if (!a || !b || !ret) {
+        return 1; // TODO add error codes
+    }
+
+    // Если одна из строк пустая
+    if (a->size == 0) {
+        *ret = 0;
+        return 1; // TODO add error codes
+    }
+
+    // Указатели на данные
+    const char* p_a = a->data;
+    const char* p_b = b->data;
+
+    // Проверяем, что указатели валидны (если size > 0, data не должен быть NULL)
+    if (!p_a || !p_b) {
+        *ret = (size_t)-1;
+        return 1; // TODO add error codes
+    }
+
     size_t i = 0;
-    while(i < a->size && i < b->size){
-        char a_i = *(a->data + i);
-        char b_i = *(b->data + i);
-        if(a_i == stop_sign){
-            if(i + 1 < b->size && *(b->data + i + 1) != '\0'){
-                return 0;
-            }
-            break;
-        }
-        if(b_i == stop_sign){
-            if(i + 1 < a->size && *(a->data + i + 1) != '\0'){
-                return 0;
-            }
-            break;
-        }
-        if(a_i != b_i){
+
+    // Сравниваем по одному символу
+    while (i < a->size) {
+        // Проверяем, что b ещё не закончилась
+        if (i >= b->size && p_a[i] != stop_sign) {
+            *ret = (size_t)-1;
             return 0;
         }
+
+        // Если встретили stop_sign в b — останавливаемся, считаем успех
+        if (p_b[i] == stop_sign) {
+            // Мы должны были совпасть до этого символа
+            // i — это индекс stop_sign, но мы не сравнивали его
+            // Значит, совпали первые i символов
+            if (i == a->size) {
+                *ret = i;  // индекс stop_sign (не включая его)
+            } else {
+                *ret = (size_t)-1;  // a длиннее, чем часть до stop_sign
+            }
+            return 0;
+        }
+
+        // Сравниваем текущий символ
+        if (p_a[i] != p_b[i]) {
+            *ret = (size_t)-1;
+            return 0;
+        }
+
         i++;
     }
-    *ret = i;
-    return 1;
+
+    // Выйдя из цикла, мы успешно сравнили все символы a
+    // Проверим, что в b либо закончилась строка, либо следующий символ — stop_sign
+    if (i < b->size && b->data[i] != stop_sign) {
+        // b продолжается, но не с stop_sign → не совпадает
+        *ret = (size_t)-1;
+    } else {
+        // Либо b закончилась, либо следующий символ — stop_sign
+        *ret = i;  // индекс, где был stop_sign или где закончилась a
+    }
+
+    return 0;
 }
 
 int split_string(const struct string* str, char sign, struct dynamic_array* ret){
@@ -204,6 +252,16 @@ int compare_zero_terminated(const char* a, const char* b){
         }
     }
     return *a == '\0' && *b == '\0';
+}
+
+int compare_zero_terminated_and_len(const char* a, const char* b, size_t size) {
+    size_t counter = 0;
+    for(;*a != '\0' && *b != '\0' && counter < size; counter++){
+        if(*(a++) != *(b++)){
+            return 0;
+        }
+    }
+    return *a == '\0' && (*b == '\0' || counter == size - 1);
 }
 
 void destroy_string(struct string* str){

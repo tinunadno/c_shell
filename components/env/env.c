@@ -17,7 +17,7 @@ int find_env(const env *environment, const struct string *env_name, struct strin
 
     for (size_t i = 0; i < environment->size; i++) {
         size_t sign_pos;
-        int r_code = compare_to_sign(current_str++, env_name, '=', &sign_pos);
+        int r_code = compare_to_sign(env_name, current_str++, '=', &sign_pos);
         if (r_code) {
             return create_string_from_zero_terminated(
                     ((struct string *) environment->data + i)->data + sign_pos + 1, ret);
@@ -28,7 +28,7 @@ int find_env(const env *environment, const struct string *env_name, struct strin
 }
 
 //debug
-int find_env_as_raw_char(const env *environment, const struct string *env_name, const char **ret) {
+int find_env_as_raw_char(const env *environment, const struct string *env_name, char **ret) {
     if (environment->struct_size != sizeof(struct string)) {
         return 1;
     }
@@ -38,7 +38,7 @@ int find_env_as_raw_char(const env *environment, const struct string *env_name, 
     for (size_t i = 0; i < environment->size; i++) {
 
         size_t sign_pos;
-        int r_code = compare_to_sign(current_str++, env_name, '=', &sign_pos);
+        int r_code = compare_to_sign(env_name, current_str++, '=', &sign_pos);
         if (r_code) {
             *ret = ((struct string *) environment->data + i)->data + sign_pos + 1;
             return 0;
@@ -49,7 +49,7 @@ int find_env_as_raw_char(const env *environment, const struct string *env_name, 
 }
 
 //debug
-int find_env_from_raw_char(const env *environment, const char *env_name, const char **ret) {
+int find_env_from_raw_char(const env *environment, const char *env_name, char **ret) {
     struct string tmp;
     int r_code = create_string_from_zero_terminated(env_name, &tmp);
     ASSERT_R_CODE(r_code)
@@ -64,25 +64,21 @@ int find_env_index(const env *environment, const char *env_name, size_t *ret) {
         return 1;
     }
     struct string tmp;
-    int r_code = create_string_from_zero_terminated(env_name, &tmp);
-    if (r_code) {
-        return r_code;
-    }
+    create_string_wrapper_from_zero_terminated((char*)env_name, &tmp); // it's not changing, i'll be careful
 
     struct string *current_str = (struct string *) environment->data;
-
+    int r_code;
     for (size_t i = 0; i < environment->size; i++) {
         size_t sign_pos;
-        r_code = compare_to_sign(current_str++, &tmp, '=', &sign_pos);
-        if (r_code) {
+        r_code = compare_to_sign(&tmp, current_str++, '=', &sign_pos);
+        ASSERT_R_CODE(r_code)
+        if (sign_pos != (size_t)-1) {
             *ret = i;
-            destroy_string(&tmp);
             return 0;
         }
     }
-
-    destroy_string(&tmp);
-    return 1;
+    *ret = (size_t)-1;
+    return 0;
 }
 
 int initialize_environment(const char *envp[], env *environment) {

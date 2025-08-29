@@ -1,10 +1,7 @@
 #include <stdio.h>
 #include <malloc.h>
 #include "components/env/env.h"
-#include "utils/execution_rutins/process_executor.h"
-#include "components/builtins/execute_builtin.h"
-#include "components/parsing/execution_tree/execution_tree.h"
-#include "components/parsing/tokenize/tokenize.h"
+#include "components/builtins/environment_builtins/env_builtins.h"
 
 // TODO add docs
 // TODO fix *weak strings* (now on stdin and process stdout)
@@ -14,33 +11,21 @@ int main(int argc, char *argv[], char *envp[]) {
 
 
     env env_;
-    (void)initialize_environment((const char**)envp, &env_);
-
-    struct dynamic_array e_tree;
-    char* input = "ls -lR . | grep -i asd > .ninja_deps";
-    char** input_tokens;
+    (void)create_dynamic_array(&env_, 1, sizeof(struct string));
+    const char* path_var = "PATH=/usr/bin:/usr/local";
+    (void)create_string_from_zero_terminated(path_var, (struct string*)env_.data);
+//    (void)initialize_environment((const char**)envp, &env_);
+    env_.size = 1;
+    const char* arg = "PATH_=~ASDASDASDASDASD";
     struct string tmp;
-    (void)create_string_from_zero_terminated(input, &tmp);
-    (void)tokenize(&tmp, &input_tokens, ' ');
-    (void)build_execution_tree(&env_, (const char**)input_tokens, &e_tree);
-    struct execution_node* e_node = (struct execution_node*)e_tree.data;
-    for(size_t i = 0; i < e_tree.size; i++){
-        printf("%s\n", e_node->node_exec.data);
-        const char** e_args = (const char**)e_node->node_args;
-        while(e_args != 0 && *e_args != 0){
-            printf("\t%s\n", *e_args);
-            e_args++;
-        }
-        printf("%i\n", e_node->node_type);
-        printf("%i\n\n", e_node->condition_type);
+    (void)create_string_from_zero_terminated(arg, &tmp);
 
-        e_node++;
-    }
+    (void)export_env(&env_, tmp.data);
+
+    (void)print_env(&env_, 0);
+
+    free_dynamic_array_with_destructor(&env_, (void(*)(char*)) destroy_string);
     destroy_string(&tmp);
-    free(input_tokens);
-    free_dynamic_array_with_destructor(&e_tree, (void(*)(char*))free_execution_node);
-    free_dynamic_array_with_destructor(&env_, (void(*)(char*))destroy_string);
-
 
 //
 //    char* path = "/home/yura/Applications/clion/clionProjects/shell/test/test";

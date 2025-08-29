@@ -5,6 +5,7 @@
 
 #define ENV_SPLIT '='
 #define ENV_CONTENT_SPLIT ':'
+#define OVERRIDE_SIGN '~'
 #define PATH_NAME "PATH"
 #define PWD_NAME "PWD"
 static struct string pwd_as_str = {PWD_NAME, 4}; // hehe
@@ -12,9 +13,9 @@ static struct string pwd_as_str = {PWD_NAME, 4}; // hehe
 
 [[nodiscard]] int find_env(const env* environment, const struct string* env_name, struct string* ret);
 
-[[nodiscard]] int find_env_as_raw_char(const env* environment, const struct string* env_name, const char** ret);
+[[nodiscard]] int find_env_as_raw_char(const env* environment, const struct string* env_name, char** ret);
 
-[[nodiscard]] int find_env_from_raw_char(const env* environment, const char* env_name, const char** ret);
+[[nodiscard]] int find_env_from_raw_char(const env* environment, const char* env_name, char** ret);
 
 [[nodiscard]] int find_env_index(const env* environment, const char* env_name, size_t* ret);
 
