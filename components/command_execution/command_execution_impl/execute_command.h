@@ -1,7 +1,6 @@
 #pragma once
 
 #include "utils/string/string.h"
-#include "components/env/env.h"
 #include "utils/execution_rutins/process_executor.h"
 
 #define CONDITIONAL_TOKEN_MAP_SIZE 8
@@ -50,5 +49,3 @@ extern const struct conditional_token_match_to_char conditional_token_map[];
 extern const struct token_match_to_char token_map[];
 
 extern const struct parsing_rule parsing_rules_table[];
-
-[[nodiscard]]int execute_command(env* env_, char* cmd_ref);

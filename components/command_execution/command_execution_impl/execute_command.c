@@ -9,6 +9,7 @@
 #include "utils/file_utils/file_utils.h"
 #include "components/builtins/execute_builtin.h"
 #include "components/command_execution/tokenize/tokenize.h"
+#include "components/command_execution/command_execution.h"
 
 #define ASSERT_R_CODE(r_code) if(r_code) return r_code;
 #define ASSERT_R_CODE_D(r_code, destructor) if(r_code){ destructor; return r_code;}

@@ -52,7 +52,7 @@ void create_string_wrapper_from_zero_terminated(char* src, struct string* dst) {
     size_t size = 0;
     for(const char* ptr = src; *ptr != '\0'; ptr++) {size++;}
     dst->data = src;
-    dst->size = size;
+    dst->size = size + 1;
 }
 
 int compare_strings(const struct string* a, const struct string* b){
