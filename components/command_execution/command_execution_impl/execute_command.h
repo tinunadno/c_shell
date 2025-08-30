@@ -7,8 +7,8 @@
 #define CONDITIONAL_TOKEN_MAP_SIZE 8
 #define TOKEN_MAP_SIZE 5
 #define PARSING_TABLE_SIZE 25
-#define COMMAND_ARGS_SPLIT_CHAR ' '
 #define COMMAND_SPLIT_CHAR ';'
+#define COMMAND_ARGS_SPLIT_CHAR ' '
 
 enum conditional_token_type{
     STDOUT_TO_FILE = 0,

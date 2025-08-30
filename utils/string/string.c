@@ -73,22 +73,16 @@ int compare_strings(const struct string* a, const struct string* b){
 }
 
 int compare_to_sign(const struct string* a, const struct string* b, const char stop_sign, size_t* ret) {
-    // Проверка на NULL
     if (!a || !b || !ret) {
         return 1; // TODO add error codes
     }
 
-    // Если одна из строк пустая
     if (a->size == 0) {
         *ret = 0;
         return 1; // TODO add error codes
     }
-
-    // Указатели на данные
     const char* p_a = a->data;
     const char* p_b = b->data;
-
-    // Проверяем, что указатели валидны (если size > 0, data не должен быть NULL)
     if (!p_a || !p_b) {
         *ret = (size_t)-1;
         return 1; // TODO add error codes
@@ -96,28 +90,20 @@ int compare_to_sign(const struct string* a, const struct string* b, const char s
 
     size_t i = 0;
 
-    // Сравниваем по одному символу
     while (i < a->size) {
-        // Проверяем, что b ещё не закончилась
         if (i >= b->size && p_a[i] != stop_sign) {
             *ret = (size_t)-1;
             return 0;
         }
 
-        // Если встретили stop_sign в b — останавливаемся, считаем успех
         if (p_b[i] == stop_sign) {
-            // Мы должны были совпасть до этого символа
-            // i — это индекс stop_sign, но мы не сравнивали его
-            // Значит, совпали первые i символов
             if (i < a->size) {
-                *ret = i;  // индекс stop_sign (не включая его)
+                *ret = i;
             } else {
-                *ret = (size_t)-1;  // a длиннее, чем часть до stop_sign
+                *ret = (size_t)-1;
             }
             return 0;
         }
-
-        // Сравниваем текущий символ
         if (p_a[i] != p_b[i]) {
             *ret = (size_t)-1;
             return 0;
@@ -125,15 +111,10 @@ int compare_to_sign(const struct string* a, const struct string* b, const char s
 
         i++;
     }
-
-    // Выйдя из цикла, мы успешно сравнили все символы a
-    // Проверим, что в b либо закончилась строка, либо следующий символ — stop_sign
     if (i < b->size && b->data[i] != stop_sign) {
-        // b продолжается, но не с stop_sign → не совпадает
         *ret = (size_t)-1;
     } else {
-        // Либо b закончилась, либо следующий символ — stop_sign
-        *ret = i;  // индекс, где был stop_sign или где закончилась a
+        *ret = i;
     }
 
     return 0;

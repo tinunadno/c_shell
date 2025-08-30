@@ -35,7 +35,9 @@ add_executable(${TARGET_NAME} main.c
         components/command_execution/command_execution_impl/execute_command.c
         utils/file_utils/file_utils.h
         utils/file_utils/file_utils.c
-        components/command_execution/command_execution_impl/token_maps.c)
+        components/command_execution/command_execution_impl/token_maps.c
+        components/command_execution/command_execution_impl/preprocessing/preprocessing.h
+        components/command_execution/command_execution_impl/preprocessing/preprocessing.c)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR})
