@@ -24,3 +24,17 @@ void destroy_struct_array(struct array* array){
     free(array->data);
     array->array_size = 0;
 }
+
+void destroy_struct_array_with_destructor(struct array* array, void(*destructor)(char*)){
+    for(size_t i = 0; i < array->array_size; i++){
+        destructor(array->data + i * array->struct_size);
+    }
+    destroy_struct_array(array);
+}
+
+void destroy_struct_array_with_destructor_to_size(struct array* array, void(*destructor)(char*), size_t size){
+    for(size_t i = 0; i < array->array_size && i < size; i++){
+        destructor(array->data + i * array->struct_size);
+    }
+    destroy_struct_array(array);
+}

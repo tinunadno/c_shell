@@ -8,6 +8,10 @@ struct substitution{
     struct string contents;
 };
 
+void free_substitution(struct substitution* s){
+    destroy_string(&s->contents);
+}
+
 int perform_env_substitution(env* env_, const char* cmd, char** ret){
     const char* current_char = cmd;
     size_t subst_count = 0;
@@ -32,13 +36,13 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
     current_char = cmd;
     struct substitution* current_substitution = (struct substitution*)substitutions.data;
 
-    
+    size_t s_count = 0;
     for(; *current_char != 0; current_char++, pos++){
         if(*current_char == ENV_SPECIAL_CHAR){
             current_substitution->idx = pos;
 
             if(*(current_char + 1) == '\0') {
-                destroy_struct_array(&substitutions);
+                destroy_struct_array_with_destructor_to_size(&substitutions, (void(*)(char*)) free_substitution, s_count);
                 return 1; 
             }
 
@@ -58,11 +62,12 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
                 struct string var_value;
                 r_code = find_env(env_, &var_name, &var_value);
                 if(r_code){
-                    destroy_struct_array(&substitutions);
+                    destroy_struct_array_with_destructor_to_size(&substitutions, (void(*)(char*)) free_substitution, s_count);
                     return r_code;
                 }
 
                 current_substitution->contents = var_value;
+                s_count++;
                 total_size = total_size - current_substitution->removal_size + var_value.size;
 
                 
@@ -84,7 +89,7 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
                 }
 
                 if(!found_close){
-                    destroy_struct_array(&substitutions);
+                    destroy_struct_array_with_destructor_to_size(&substitutions, (void(*)(char*)) free_substitution, s_count);
                     return 1; 
                 }
 
@@ -95,11 +100,12 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
                 struct string var_value;
                 r_code = find_env(env_, &var_name, &var_value);
                 if(r_code){
-                    destroy_struct_array(&substitutions);
+                    destroy_struct_array_with_destructor_to_size(&substitutions, (void(*)(char*)) free_substitution, s_count);
                     return r_code;
                 }
 
                 current_substitution->contents = var_value;
+                s_count++;
                 total_size = total_size - current_substitution->removal_size + var_value.size;
 
                 
@@ -114,7 +120,7 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
     
     char* result = (char*)malloc(total_size + 1);
     if(result == NULL){
-        destroy_struct_array(&substitutions);
+        destroy_struct_array_with_destructor(&substitutions, (void(*)(char*)) free_substitution);
         return 1;
     }
 
@@ -126,8 +132,8 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
     for(pos = 0; *current_char != 0; current_char++, pos++){
         if(substitutions_processed < subst_count && pos == subst_ptr->idx){
             
-            memcpy(output_ptr, subst_ptr->contents.data, subst_ptr->contents.size);
-            output_ptr += subst_ptr->contents.size;
+            memcpy(output_ptr, subst_ptr->contents.data, subst_ptr->contents.size - 1);
+            output_ptr += subst_ptr->contents.size - 1;
 
             
             current_char += subst_ptr->removal_size - 1; 
@@ -144,6 +150,6 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
     *output_ptr = '\0'; 
     *ret = result;
 
-    destroy_struct_array(&substitutions);
+    destroy_struct_array_with_destructor(&substitutions, (void(*)(char*)) free_substitution);
     return 0;
 }

@@ -15,3 +15,7 @@ struct array{
 [[nodiscard]]size_t find_array_match(const struct array* arr, const char* instance, int (*compare)(const char* a, const char* b));
 
 void destroy_struct_array(struct array* array);
+
+void destroy_struct_array_with_destructor(struct array* array, void(*destructor)(char*));
+
+void destroy_struct_array_with_destructor_to_size(struct array* array, void(*destructor)(char*), size_t size);
