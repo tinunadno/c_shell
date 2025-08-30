@@ -2,14 +2,18 @@
 
 #include <stdlib.h>
 #include <stdbool.h>
+#include <stdio.h>
+#include "utils/error_handling/errors.h"
 
 int tokenize(struct string* str, char*** ret, char split_char) {
     if (!str || !ret) {
-        return 1;
+        fprintf(stderr, "Got empty command!\n");
+        return INVALID_USER_INPUT;
     }
 
     if (!str->data || str->size == 0) {
-        return 1; // TODO add error codes
+        fprintf(stderr, "Got empty command!\n");
+        return INVALID_USER_INPUT;
     }
 
     size_t repl_count = 0;
@@ -29,7 +33,7 @@ int tokenize(struct string* str, char*** ret, char split_char) {
     if (repl_count == 0) {
         *ret = malloc(sizeof(char*));
         if (!*ret) {
-            return 1;
+            return SHELL_ENOMEM;
         }
         **ret = NULL;
         return 0;
@@ -37,7 +41,7 @@ int tokenize(struct string* str, char*** ret, char split_char) {
 
     *ret = malloc((repl_count + 1) * sizeof(char*));
     if (!*ret) {
-        return 1;
+        return SHELL_ENOMEM;
     }
 
     char** ret_ptr = *ret;

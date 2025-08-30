@@ -2,26 +2,27 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/wait.h>
-#include <errno.h>
 #include "process_executor.h"
+#include "utils/error_handling/errors.h"
 
 static int read_pipe(int fd, char **dest) {
     size_t size = 0, cap = 4096;
     char *buf = malloc(cap);
-    if (!buf) return 1;
+    if (!buf) return SHELL_ENOMEM;
     ssize_t n;
     while ((n = read(fd, buf + size, cap - size)) > 0) {
         size += n;
         if (size == cap) {
             cap *= 2;
             char *tmp = realloc(buf, cap);
-            if (!tmp) { free(buf); return 1; }
+            if (!tmp) { free(buf); return SHELL_ENOMEM; }
             buf = tmp;
         }
     }
     if (n < 0) {
         free(buf);
-        return 2;
+        fprintf(stderr, "Failed to read process pipe(\n");
+        return BAD_PIPE;
     }
     buf[size] = '\0';
     *dest = buf;
@@ -35,7 +36,8 @@ int execute_process(const char* path, char* const argv[],
 
     if (p_inp->stdout.dd_type == PIPE_DT || p_inp->stdout.dd_type == STRING) {
         if (pipe(fd_stdout) == -1){
-            return 1;
+            fprintf(stderr, "Failed to open pipe\n");
+            return PIPE_OPEN_FAILED;
         }
         p_inp->stdout.fd = fd_stdout[0];
     }
@@ -44,7 +46,8 @@ int execute_process(const char* path, char* const argv[],
     if (!p_inp->merge_output &&
         (p_inp->stderr.dd_type == PIPE_DT || p_inp->stderr.dd_type == STRING)) {
         if (pipe(fd_stderr) == -1) {
-            return 1;
+            fprintf(stderr, "Failed to open pipe\n");
+            return PIPE_OPEN_FAILED;
         }
         p_inp->stderr.fd = fd_stderr[0];
     }
@@ -58,7 +61,8 @@ int execute_process(const char* path, char* const argv[],
             (p_inp->stderr.dd_type == PIPE_DT || p_inp->stderr.dd_type == STRING)) {
             close(fd_stderr[0]); close(fd_stderr[1]);
         }
-        return 2;
+        fprintf(stderr, "Failed to fork\n");
+        return FORK_FAIL;
     }
 
     if (pid == 0) { // child
@@ -81,7 +85,7 @@ int execute_process(const char* path, char* const argv[],
         }
 
         execve(path, argv, envp);
-        perror("Failed to execute child process");
+        perror("Failed to execute child process\n");
         _exit(127);
     }
     if (p_inp->stdout.dd_type == PIPE_DT || p_inp->stdout.dd_type == STRING) {
@@ -94,7 +98,8 @@ int execute_process(const char* path, char* const argv[],
     if(p_inp->stdout.dd_type != PIPE_DT || p_inp->stderr.dd_type != PIPE_DT) {
         int status;
         if (waitpid(pid, &status, 0) == -1) {
-            return 3;
+            fprintf(stderr, "waitpid failed\n");
+            return PROC_FAIL;
         }
 
         if (WIFEXITED(status)) {

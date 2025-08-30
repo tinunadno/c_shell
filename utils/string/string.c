@@ -1,12 +1,7 @@
 #include <malloc.h>
 #include <string.h>
 #include "string.h"
-
-#define ASSERT_RET_CODE(code, destroy) \
-if(code){                              \
-destroy                                \
-return code;                           \
-}                                      \
+#include "utils/error_handling/errors.h"
 
 int create_string(size_t size, struct string* str, int zero_terminate){
 
@@ -18,7 +13,7 @@ int create_string(size_t size, struct string* str, int zero_terminate){
 
     if(!str->data) {
         str->size = 0;
-        return 1; // TODO add error codes
+        return SHELL_ENOMEM;
     }
 
     str->size = size;
@@ -74,18 +69,20 @@ int compare_strings(const struct string* a, const struct string* b){
 
 int compare_to_sign(const struct string* a, const struct string* b, const char stop_sign, size_t* ret) {
     if (!a || !b || !ret) {
-        return 1; // TODO add error codes
+        fprintf(stderr, "got empty thing in sompare_to_sign function\n");
+        return INVALID_MAINTAINER;
     }
 
     if (a->size == 0) {
         *ret = 0;
-        return 1; // TODO add error codes
+        return INVALID_USER_INPUT;
     }
     const char* p_a = a->data;
     const char* p_b = b->data;
     if (!p_a || !p_b) {
         *ret = (size_t)-1;
-        return 1; // TODO add error codes
+        fprintf(stderr, "got empty thing in sompare_to_sign function\n");
+        return INVALID_USER_INPUT;
     }
 
     size_t i = 0;
@@ -122,7 +119,7 @@ int compare_to_sign(const struct string* a, const struct string* b, const char s
 
 int split_string(const struct string* str, char sign, struct dynamic_array* ret){
     int ret_code = create_dynamic_array(ret, 10, sizeof(struct string));
-    ASSERT_RET_CODE(ret_code,)
+    ASSERT_R_CODE(ret_code)
 
     size_t prev_sign = 0;
     for(size_t i = 0; i < str->size; i++){
@@ -133,10 +130,10 @@ int split_string(const struct string* str, char sign, struct dynamic_array* ret)
             }
             struct string temp;
             ret_code = create_string(string_size, &temp, 1);
-            ASSERT_RET_CODE(ret_code,)
+            ASSERT_R_CODE(ret_code)
             memcpy(temp.data, str->data + prev_sign, string_size);
             ret_code = push_to_dynamic_array(ret, (char*)&temp);
-            ASSERT_RET_CODE(ret_code, destroy_string(&temp);)
+            ASSERT_R_CODE_D(ret_code, destroy_string(&temp);)
             prev_sign = i + 1;
         }
     }
@@ -154,7 +151,7 @@ int concat_string(const struct string* str1, const struct string* str2, struct s
         result_size--;
     }
     int ret_code = create_string(str1->size + str2->size, ret, !is_snd_terminated);
-    ASSERT_RET_CODE(ret_code,)
+    ASSERT_R_CODE(ret_code)
     memcpy(ret->data, str1->data, str1->size);
     char* dest = ret->data + str1->size;
     if(is_fst_terminated){
@@ -208,7 +205,7 @@ int split_to_non_freed_able(const char* origin, struct dynamic_array* ret, char 
     int last_split = 0;
     int is_begin = 1;
     int r_code = create_dynamic_array(ret, 15, sizeof(struct string));
-    ASSERT_RET_CODE(r_code,)
+    ASSERT_R_CODE(r_code)
     size_t last_size = 0;
     for(const char* i = origin; *i!='\0'; i++){
         if(*i == split_sign){
@@ -227,7 +224,7 @@ int split_to_non_freed_able(const char* origin, struct dynamic_array* ret, char 
                     (char*)i, -1
             };
             r_code = push_to_dynamic_array(ret, (char*)&current_str);
-            ASSERT_RET_CODE(r_code, free_dynamic_array(ret);)
+            ASSERT_R_CODE_D(r_code, free_dynamic_array(ret);)
             last_size = 0;
         }
         last_size++;

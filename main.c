@@ -1,10 +1,7 @@
-#include <stdio.h>
-#include <malloc.h>
-#include "components/user_input/user_input.h"
 #include "start_shell/start_shell.h"
+#include "utils/error_handling/errors.h"
 
 // TODO add docs
-// TODO fix *weak strings* (now on stdin and process stdout)
 // TODO add null-pointer checks
 
 int main(int argc, char *argv[], char *envp[]) {

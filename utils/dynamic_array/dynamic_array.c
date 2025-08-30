@@ -1,16 +1,18 @@
 #include <malloc.h>
 #include <memory.h>
 #include "dynamic_array.h"
+#include "utils/error_handling/errors.h"
 
 int extend_dynamic_array(struct dynamic_array *arr, size_t nu_capacity) {
 
     if (nu_capacity <= arr->size) {
-        return 1; // TODO add error codes
+        fprintf(stderr, "Got invalid size in extend for struct dynamic_array\n");
+        return INVALID_MAINTAINER;
     }
 
     char *temp = malloc(nu_capacity * arr->struct_size);
     if (!temp) {
-        return 1; // TODO add error codes
+        return SHELL_ENOMEM;
     }
     memcpy(temp, arr->data, arr->size * arr->struct_size);
 
@@ -27,7 +29,7 @@ int extend_dynamic_array(struct dynamic_array *arr, size_t nu_capacity) {
 int create_dynamic_array(struct dynamic_array *arr, size_t capacity, int struct_size) {
     arr->data = malloc(capacity * struct_size);
     if (!arr->data) {
-        return 1; // TODO add error codes
+        return SHELL_ENOMEM; // TODO add error codes
     }
     arr->capacity = capacity;
     arr->size = 0;
@@ -52,7 +54,8 @@ int push_to_dynamic_array(struct dynamic_array* arr, char* data){
 
 int pop_from_dynamic_array(struct dynamic_array* arr){
     if(arr->size - 1 > arr->size){
-        return 1;
+        fprintf(stderr, "truing to pop from empty dynamic array\n");
+        return INVALID_MAINTAINER;
     }
     arr->size--;
     return 0;
@@ -60,9 +63,7 @@ int pop_from_dynamic_array(struct dynamic_array* arr){
 
 int cast_dynamic_to_struct_array(struct dynamic_array *src_arr, struct array *dest_arr) {
     int ret_code = create_struct_array(src_arr->size, src_arr->struct_size, dest_arr);
-    if(ret_code){
-        return ret_code;
-    }
+    ASSERT_R_CODE(ret_code)
     memcpy(dest_arr->data, src_arr->data, src_arr->struct_size * src_arr->size);
     dest_arr->array_size = src_arr->size;
     dest_arr->struct_size = src_arr->struct_size;
@@ -105,7 +106,10 @@ int quicksort(char* base, int left, int right, size_t size, int (*is_bigger)(con
 }
 
 int sort_dynamic_array(struct dynamic_array* arr, int (*is_bigger)(const char*, const char*)) {
-    if (!arr || !arr->data || arr->size == 0 || arr->struct_size <= 0) return 1;
+    if (!arr || !arr->data || arr->size == 0 || arr->struct_size <= 0){
+        fprintf(stderr, "got invalid thing for dynamic array sort\n");
+        return INVALID_MAINTAINER;
+    }
 
 
     char* temp;
@@ -117,7 +121,7 @@ int sort_dynamic_array(struct dynamic_array* arr, int (*is_bigger)(const char*, 
     }else {
         free_temp = 1;
         temp = malloc(arr->struct_size * 2);
-        if (!temp) return 2; // TODO add error codes
+        if (!temp) return SHELL_ENOMEM;
         pivot_buf = temp + arr->struct_size;
     }
 

@@ -1,8 +1,7 @@
 #include <stdio.h>
 #include <memory.h>
 #include "env_builtins.h"
-
-#define ASSERT_R_CODE(r_code) if(r_code) return r_code;
+#include "utils/error_handling/errors.h"
 
 int print_env(env* env_, const char* args){
     (void)args;
@@ -64,7 +63,8 @@ int export_env_no_parse(env* env_, const char* name, const char* val, int overri
 
 int export_env(env* env_, const char* args){
     if(args == 0){
-        return 1; // TODO add error codes
+        fprintf(stderr, "Got invalid arguments in export_env function\n");
+        return NULL_ARGS;
     }
     size_t name_size = 0;
     const char* current_ptr = args;
@@ -80,16 +80,14 @@ int export_env(env* env_, const char* args){
 
 int unset_env(env* env_, const char* args){
     if(args == 0){
-        return 1; // TODO add error codes
+        fprintf(stderr, "Got invalid arguments in unset_env function\n");
+        return NULL_ARGS;
     }
     size_t env_idx;
     int r_code = find_env_index(env_, args, &env_idx);
-    if(r_code){
-        return r_code;
-    }else{
-        struct string* old_env_ptr = &((struct string*)env_->data)[env_idx];
-        destroy_string(old_env_ptr);
-        memcpy((char*)old_env_ptr, (char*)(old_env_ptr + 1), (env_->size - env_idx - 1) * env_->struct_size);
-        return pop_from_dynamic_array(env_);
-    }
+    ASSERT_R_CODE(r_code)
+    struct string* old_env_ptr = &((struct string*)env_->data)[env_idx];
+    destroy_string(old_env_ptr);
+    memcpy((char*)old_env_ptr, (char*)(old_env_ptr + 1), (env_->size - env_idx - 1) * env_->struct_size);
+    return pop_from_dynamic_array(env_);
 }

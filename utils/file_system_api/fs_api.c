@@ -6,6 +6,7 @@
 #include <string.h>
 #include "fs_api.h"
 #include "utils/dynamic_array/dynamic_array.h"
+#include "utils/error_handling/errors.h"
 
 int file_exists(const struct string* path, int print_reason) {
     if (access(path->data, F_OK) == 0) {
@@ -28,17 +29,19 @@ int is_directory(const struct string* path, int* ret){
             return 0;
         }
     }else{
-        return 2; // TODO add error codes
+        fprintf(stderr, "no such file or directory %s\n", path->data);
+        return FILE_STUFF;
     }
-
-    return 3; // TODO add error codes
+    fprintf(stderr, "no such file or directory %s\n", path->data);
+    return FILE_STUFF;
 }
 
 int get_directory_content(const struct string* path, struct array* arr){
     DIR* dir = opendir(path->data);
 
     if(!dir){
-        return 1; // TODO add error codes
+        fprintf(stderr, "no such file or directory %s\n", path->data);
+        return FILE_STUFF;
     }
 
     struct dirent *entry;
@@ -94,7 +97,7 @@ void quick_ls(const struct string* path){
     DIR* dir = opendir(path->data);
 
     if(!dir){
-        printf("directory doesn't exists: %s", path->data);
+        printf("directory doesn't exists: %s\n", path->data);
     }
 
     struct dirent *entry;
@@ -114,15 +117,15 @@ int check_file_exists_in_directory(const struct string* dir_path, const struct s
     if(*(dir_path->data + dir_path->size - 1) != '/'){
         struct string appended_dir_path;
         int r_code = create_string(dir_path->size + 1 + (is_zero_terminated(dir_path) ? -1 : 0), &appended_dir_path, 0);
-        if(r_code) return r_code;
+        ASSERT_R_CODE(r_code)
         memcpy(appended_dir_path.data, dir_path->data, dir_path->size);
         *(appended_dir_path.data + appended_dir_path.size - 1) = '/';
         r_code = concat_string(&appended_dir_path, f_name, &file_path);
         destroy_string(&appended_dir_path);
-        if(r_code) return r_code;
+        ASSERT_R_CODE(r_code)
     } else {
         int r_code = concat_string(dir_path, f_name, &file_path);
-        if(r_code) return r_code;
+        ASSERT_R_CODE(r_code)
     }
     *ret = file_exists(&file_path, 0);
     if(str != 0 && *ret){

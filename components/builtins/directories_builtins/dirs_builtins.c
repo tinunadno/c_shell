@@ -1,14 +1,17 @@
 #include <unistd.h>
+#include <stdio.h>
+#include <linux/limits.h>
 #include "dirs_builtins.h"
 #include "utils/file_system_api/fs_api.h"
+#include "utils/error_handling/errors.h"
 
 #define OLD_PWD "OLD_PWD"
 #define PWD "PWD"
-#define ASSERT_R_CODE(r_code) if(r_code) return r_code;
 
 int change_work_dir(env* env_, const char* args){
     if(args == 0){
-        return 1; // TODO add error codes
+        fprintf(stderr, "Got invalid arguments in change_work_dir function\n");
+        return INVALID_MAINTAINER;
     }
     if(!chdir(args)){
         char* old_pwd;
@@ -16,9 +19,14 @@ int change_work_dir(env* env_, const char* args){
         ASSERT_R_CODE(r_code)
         r_code = export_env_no_parse(env_, OLD_PWD, old_pwd, 1);
         ASSERT_R_CODE(r_code)
-        return export_env_no_parse(env_, PWD, args, 1);
+        char cwd[PATH_MAX];
+        if (getcwd(cwd, sizeof(cwd)) == NULL) {
+            return BAD_WORK_DIR;
+        }
+        return export_env_no_parse(env_, PWD, cwd, 1);
     }
-    return 1;
+    fprintf(stderr, "Failed to change working directory: %s\n", args);
+    return FILE_STUFF;
 }
 
 int show_dirs(env* env_, const char* args){

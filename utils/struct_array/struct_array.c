@@ -1,14 +1,15 @@
 #include <malloc.h>
 #include "struct_array.h"
+#include "utils/error_handling/errors.h"
 
 [[nodiscard]]int create_struct_array(size_t array_size, int struct_size, struct array* array){
     array->data = malloc(array_size * struct_size);
     if(!array->data){
-        return 1; // TODO add error codes
+        return SHELL_ENOMEM;
     }
     array->struct_size = struct_size;
     array->array_size = array_size;
-    return 0; // TODO add error codes
+    return 0;
 }
 
 size_t find_array_match(const struct array* arr, const char* instance, int (*compare)(const char* a, const char* b)){

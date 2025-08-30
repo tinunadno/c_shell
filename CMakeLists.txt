@@ -41,7 +41,8 @@ add_executable(${TARGET_NAME} main.c
         components/user_input/user_input.h
         components/user_input/user_input.c
         start_shell/start_shell.h
-        start_shell/start_shell.c)
+        start_shell/start_shell.c
+        utils/error_handling/errors.h)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         ${CMAKE_SOURCE_DIR})

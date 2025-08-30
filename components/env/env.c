@@ -1,16 +1,14 @@
 #include <malloc.h>
 #include "env.h"
 #include "utils/file_system_api/fs_api.h"
-
-#define ASSERT_R_CODE(r_code) if(r_code) return r_code;
-#define ASSERT_R_CODE_D(r_code, destructor) if(r_code){ destructor; return r_code;}
-// TODO remove this rep
+#include "utils/error_handling/errors.h"
 
 //debug
 int find_env(const env *environment, const struct string *env_name, struct string *ret) {
 
     if (environment->struct_size != sizeof(struct string)) {
-        return 1;
+        fprintf(stderr, "Got miss-matching struct size on find_env function\n");
+        return INVALID_MAINTAINER;
     }
 
     struct string *current_str = (struct string *) environment->data;
@@ -25,13 +23,14 @@ int find_env(const env *environment, const struct string *env_name, struct strin
         }
     }
 
-    return 1;
+    return INVALID_USER_INPUT;
 }
 
 //debug
 int find_env_as_raw_char(const env *environment, const struct string *env_name, char **ret) {
     if (environment->struct_size != sizeof(struct string)) {
-        return 1;
+        fprintf(stderr, "Got miss-matching struct size on find_env function\n");
+        return INVALID_MAINTAINER;
     }
 
     struct string *current_str = (struct string *) environment->data;
@@ -47,7 +46,7 @@ int find_env_as_raw_char(const env *environment, const struct string *env_name, 
         }
     }
 
-    return 1;
+    return INVALID_USER_INPUT;
 }
 
 //debug
@@ -63,7 +62,8 @@ int find_env_from_raw_char(const env *environment, const char *env_name, char **
 //debug
 int find_env_index(const env *environment, const char *env_name, size_t *ret) {
     if (environment->struct_size != sizeof(struct string)) {
-        return 1;
+        fprintf(stderr, "Got miss-matching struct size on find_env function\n");
+        return INVALID_MAINTAINER;
     }
     struct string tmp;
     create_string_wrapper_from_zero_terminated((char*)env_name, &tmp); // it's not changing, i'll be careful
@@ -104,7 +104,7 @@ int initialize_environment(const char *envp[], env *environment) {
 
 int check_if_executable(const env* environment, const char* exec_name, struct string* ret){
     const char* exec_path_content;
-    int r_code = find_env_from_raw_char(environment, PATH_NAME, &exec_path_content);
+    int r_code = find_env_from_raw_char(environment, PATH_NAME, (char**)&exec_path_content); // it wond be changed
     ASSERT_R_CODE(r_code)
     struct dynamic_array paths;
     r_code = split_to_non_freed_able(exec_path_content, &paths, ENV_CONTENT_SPLIT);
@@ -150,7 +150,7 @@ int check_file_in_pwd(const env* environment, const char* f_name, struct string*
 int get_env_as_char_array(const env *environment, char ***ret) {
     *ret = malloc((environment->size + 1) * sizeof(char *));
     if (!*ret) {
-        return 1; // TODO add error codes
+        return SHELL_ENOMEM;
     }
     *(*ret + environment->size) = 0;
     struct string *current_str = (struct string *) environment->data;

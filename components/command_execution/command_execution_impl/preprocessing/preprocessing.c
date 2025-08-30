@@ -1,6 +1,7 @@
 #include <malloc.h>
 #include <memory.h>
 #include "preprocessing.h"
+#include "utils/error_handling/errors.h"
 
 struct substitution{
     size_t idx;
@@ -30,7 +31,7 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
     size_t total_size = sizeof_zero_terminated(cmd);
     struct array substitutions;
     int r_code = create_struct_array(subst_count, sizeof(struct substitution), &substitutions);
-    if(r_code) { return r_code; }
+    ASSERT_R_CODE(r_code)
 
     current_char = cmd;
     struct substitution* current_substitution = (struct substitution*)substitutions.data;
@@ -42,7 +43,8 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
 
             if(*(current_char + 1) == '\0') {
                 destroy_struct_array_with_destructor_to_size(&substitutions, (void(*)(char*)) free_substitution, s_count);
-                return 1;
+                fprintf(stderr, "Got invalid substitution condition\n");
+                return INVALID_USER_INPUT;
             }
 
             if(*(current_char + 1) != ENV_RANGED_BRACKET_OPEN) {
@@ -60,10 +62,8 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
                 struct string var_name = { .data = (char*)var_start, .size = var_len };
                 struct string var_value;
                 r_code = find_env(env_, &var_name, &var_value);
-                if(r_code){
-                    destroy_struct_array_with_destructor_to_size(&substitutions, (void(*)(char*)) free_substitution, s_count);
-                    return r_code;
-                }
+                ASSERT_R_CODE_D(r_code, destroy_struct_array_with_destructor_to_size(&substitutions,
+                                                                                     (void(*)(char*)) free_substitution, s_count);)
 
                 current_substitution->contents = var_value;
                 s_count++;
@@ -89,7 +89,8 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
 
                 if(!found_close){
                     destroy_struct_array_with_destructor_to_size(&substitutions, (void(*)(char*)) free_substitution, s_count);
-                    return 1;
+                    fprintf(stderr, "Got invalid substitution condition\n");
+                    return INVALID_USER_INPUT;
                 }
 
                 current_substitution->removal_size = 3 + var_len;
@@ -98,10 +99,8 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
                 struct string var_name = { .data = (char*)var_start, .size = var_len };
                 struct string var_value;
                 r_code = find_env(env_, &var_name, &var_value);
-                if(r_code){
-                    destroy_struct_array_with_destructor_to_size(&substitutions, (void(*)(char*)) free_substitution, s_count);
-                    return r_code;
-                }
+                ASSERT_R_CODE_D(r_code, destroy_struct_array_with_destructor_to_size(&substitutions,
+                                                                                     (void(*)(char*)) free_substitution, s_count);)
 
                 current_substitution->contents = var_value;
 
@@ -121,7 +120,7 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
     char* result = (char*)malloc(total_size + 1);
     if(result == NULL){
         destroy_struct_array_with_destructor(&substitutions, (void(*)(char*)) free_substitution);
-        return 1;
+        return SHELL_ENOMEM;
     }
 
     current_char = cmd;

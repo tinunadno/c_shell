@@ -11,9 +11,7 @@
 #include "components/command_execution/tokenize/tokenize.h"
 #include "components/command_execution/command_execution.h"
 #include "components/command_execution/command_execution_impl/preprocessing/preprocessing.h"
-
-#define ASSERT_R_CODE(r_code) if(r_code) return r_code;
-#define ASSERT_R_CODE_D(r_code, destructor) if(r_code){ destructor; return r_code;}
+#include "utils/error_handling/errors.h"
 
 enum conditional_token_type is_conditional_token(const char* token_ref){
     for(int i = 0; i < CONDITIONAL_TOKEN_MAP_SIZE - 1; i++){ // not including COND_INVALID
@@ -57,6 +55,7 @@ struct node_input {
     const char** args;
     struct data_destination input_data;
     struct data_destination output_data;
+    enum token_type tt;
     enum conditional_token_type prev_ctt;
     enum conditional_token_type next_ctt;
     int exit_code;
@@ -78,6 +77,9 @@ struct node_input {
         for(const char* ptr = ni->input_data.data; *ptr != '\0'; ptr++){sz++;}
         r_code = write_to_file(ni->exec_name, ni->input_data.data, sz, ni->prev_ctt == STDOUT_FILE_APPEND);
         ASSERT_R_CODE(r_code)
+    } else if(ni->tt == NON_EXISTING_FILE){
+        fprintf(stderr, "No such file or directory!\n");
+        return INVALID_USER_INPUT;
     }
     if(ni->output_data.dd_type == PIPE_DT) {
         r_code = get_fd(ni->exec_name, &ni->output_data.fd, O_RDONLY, 0);
@@ -97,10 +99,10 @@ struct node_input {
 
 [[nodiscard]] int resolve_builtin_node(struct node_input* ni){
     if(ni->input_data.dd_type != NONE){
-        return 1; //TODO add error codes
+        return INVALID_USER_INPUT;
     }
     if(ni->output_data.dd_type != EXIT_CODE_FAIL && ni->output_data.dd_type != EXIT_CODE_SUCCESS && ni->output_data.dd_type != NONE){
-        return 1;
+        return INVALID_USER_INPUT;
     }
     ni->exit_code = 0;
     return execute_builtin(ni->exec_name, *ni->args, ni->env_);
@@ -108,7 +110,8 @@ struct node_input {
 
 [[nodiscard]] int resolve_executable_node(struct node_input* ni) {
     if(ni->input_data.dd_type == STRING) {
-        return 1; // TODO add error codes
+        fprintf(stderr, "executable %s doesn't support STRING input type, check nodes before it!\n", ni->exec_name);
+        return INVALID_USER_INPUT; // TODO add error codes
     }
     struct process_input pinp;
     if(ni->input_data.dd_type == PIPE_DT) {
@@ -176,7 +179,7 @@ struct node_name_and_args{
     ret->arg_count = args_count;
     ret->args = malloc((args_count + 2) * sizeof(char*));
     if(!ret->args){
-        return 1; // TODO add error codes
+        return SHELL_ENOMEM;
     }
     memcpy(ret->args + 1, input_tokens + 1, args_count * sizeof(char*));
     *ret->args = *input_tokens; // setting exec_name
@@ -194,19 +197,8 @@ enum data_dest_type get_nodes_data_type(enum conditional_token_type operand, enu
     return NONE;
 }
 
-
-//struct node_input {
-//    const char* exec_name;
-//    const char** args;
-//    struct data_destination input_data;
-//    struct data_destination output_data;
-//    enum conditional_token_type ctt;
-//    int exit_code;
-//    env* env_;
-//};
-
-[[nodiscard]]int execute_node(struct node_input* ni, enum token_type nt){
-    switch (nt) {
+[[nodiscard]]int execute_node(struct node_input* ni){
+    switch (ni->tt) {
         case EXISTING_FILE:
         case NON_EXISTING_FILE: {
             ni->args++; // removing name from args
@@ -224,15 +216,18 @@ enum data_dest_type get_nodes_data_type(enum conditional_token_type operand, enu
             return r_code;
         }
         case INVALID: {
-            return 1;
+            fprintf(stderr, "Got some unresolvable token\n");
+            return INVALID_USER_INPUT;
         }
     }
-    return 1;
+    fprintf(stderr, "Got some unresolvable token\n");
+    return INVALID_USER_INPUT;
 }
 
 [[nodiscard]]int execute_command_from_tokenized(env* env_, const char** input_tokens) {
     if(input_tokens == 0 || *input_tokens == 0){
-        return 1; // TODO add error codes
+        fprintf(stderr, "Got empty command\n");
+        return INVALID_USER_INPUT;
     }
     const char** token = input_tokens;
     struct node_input ni = {
@@ -245,6 +240,7 @@ enum data_dest_type get_nodes_data_type(enum conditional_token_type operand, enu
                     .dd_type = NONE,
                     .data = 0
             },
+            INVALID,
             COND_INVALID,
             COND_INVALID,
             0,
@@ -277,11 +273,13 @@ enum data_dest_type get_nodes_data_type(enum conditional_token_type operand, enu
             ASSERT_R_CODE_D(r_code, free(curr_node.args); free(next_node.args); destroy_string(&cur_executable);)
             ddt = get_nodes_data_type(ctt, cur_type, next_type);
             if (ddt == NONE) {
+                fprintf(stderr, "operator %s doesn't supported for %s ans %s\n",
+                        *current_operator, cur_executable.data, next_executable.data);
                 free(curr_node.args);
                 free(next_node.args);
                 destroy_string(&cur_executable);
                 destroy_string(&next_executable);
-                return 1; // TODO add error codes
+                return INVALID_USER_INPUT;
             }
         } else {
             ddt = NONE;
@@ -302,11 +300,12 @@ enum data_dest_type get_nodes_data_type(enum conditional_token_type operand, enu
         ni.output_data.dd_type = ddt;
         ni.exec_name = cur_executable.data;
         ni.args = curr_node.args;
+        ni.tt = cur_type;
         ni.prev_ctt = ni.next_ctt;
         ni.next_ctt = ctt;
-        r_code = execute_node(&ni, cur_type);
-        ASSERT_R_CODE_D(r_code, free(curr_node.args); free(next_node.args);
-                        destroy_string(&cur_executable);destroy_string(&next_executable))
+        r_code = execute_node(&ni);
+        ASSERT_R_CODE_D(r_code, free(curr_node.args); if (*current_operator != 0){free(next_node.args);}
+                        destroy_string(&cur_executable);if(*current_operator != 0){destroy_string(&next_executable);})
         free(curr_node.args);
         destroy_string(&cur_executable);
         curr_node.name = next_node.name;
@@ -348,10 +347,10 @@ int execute_command(env* env_, const char* cmd_ref){
         struct string wrapper;
         create_string_wrapper_from_zero_terminated(*command, &wrapper);
         r_code = tokenize(&wrapper, &tokenized, COMMAND_ARGS_SPLIT_CHAR);
-        ASSERT_R_CODE_D(r_code, free(tokenized_different_commands); free(cmd_substituted);)
+        ASSERT_CRITICAL(r_code, return r_code, continue)
         r_code = execute_command_from_tokenized(env_, (const char **) tokenized);
         free(tokenized);
-        ASSERT_R_CODE_D(r_code, free(tokenized_different_commands); free(cmd_substituted);)
+        ASSERT_CRITICAL(r_code, return r_code, continue)
     }
     free(cmd_substituted);
     free(tokenized_different_commands);

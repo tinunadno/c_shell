@@ -1,10 +1,11 @@
+#include <stdio.h>
 #include "execute_builtin.h"
 #include "utils/string/string.h"
 #include "utils/struct_array/struct_array.h"
 #include "directories_builtins/dirs_builtins.h"
 #include "environment_builtins/env_builtins.h"
+#include "utils/error_handling/errors.h"
 
-#define ASSERT_R_CODE(r_code) if(r_code) return r_code;
 #define BUILTINS_COUNT 5
 
 static struct string builtins_names_data[BUILTINS_COUNT] = {
@@ -46,7 +47,8 @@ int execute_builtin(const char* exec_name, const char* args, env* env_) {
     size_t idx = find_array_match(&builtins_names, (char *)&tmp,
                                   (int (*)(const char *, const char *)) compare_strings);
     if (idx == (size_t)(-1)) {
-        return 1; // TODO add error codes
+        fprintf(stderr, "can't find builtin with name %s\n", tmp.data);
+        return NO_MATCHING_BUILTIN;
     }
     return builtin_impl[idx](env_, args);
 }
