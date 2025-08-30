@@ -5,5 +5,5 @@
 #include "utils/string/string.h"
 
 int is_build_in(const char* exec_name);
-//TODO fix this garbage
+
 [[nodiscard]] int execute_builtin(const char* exec_name, const char* args, env* env_);

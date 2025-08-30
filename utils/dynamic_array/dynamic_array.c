@@ -29,12 +29,12 @@ int extend_dynamic_array(struct dynamic_array *arr, size_t nu_capacity) {
 int create_dynamic_array(struct dynamic_array *arr, size_t capacity, int struct_size) {
     arr->data = malloc(capacity * struct_size);
     if (!arr->data) {
-        return SHELL_ENOMEM; // TODO add error codes
+        return SHELL_ENOMEM;
     }
     arr->capacity = capacity;
     arr->size = 0;
     arr->struct_size = struct_size;
-    return 0; // TODO add error codes
+    return 0;
 }
 
 int push_to_dynamic_array(struct dynamic_array* arr, char* data){

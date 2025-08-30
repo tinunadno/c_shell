@@ -22,7 +22,7 @@ int create_string(size_t size, struct string* str, int zero_terminate){
         *(str->data + str->size -1) = '\0';
     }
 
-    return 0; // TODO add error codes
+    return 0;
 }
 
 int create_string_from_zero_terminated(const char* src, struct string* dst){
@@ -195,7 +195,7 @@ int copy_zero_to_zero(const char* a, char** b) {
     size_t a_size = sizeof_zero_terminated(a);
     *b = malloc(a_size * sizeof(char));
     if(!*b){
-        return 1; // TODO add error codes
+        return SHELL_ENOMEM;
     }
     memcpy(*b, a, a_size);
     return 0;

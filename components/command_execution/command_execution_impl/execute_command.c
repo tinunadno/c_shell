@@ -111,7 +111,7 @@ struct node_input {
 [[nodiscard]] int resolve_executable_node(struct node_input* ni) {
     if(ni->input_data.dd_type == STRING) {
         fprintf(stderr, "executable %s doesn't support STRING input type, check nodes before it!\n", ni->exec_name);
-        return INVALID_USER_INPUT; // TODO add error codes
+        return INVALID_USER_INPUT;
     }
     struct process_input pinp;
     if(ni->input_data.dd_type == PIPE_DT) {
