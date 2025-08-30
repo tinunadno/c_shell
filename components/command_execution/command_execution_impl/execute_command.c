@@ -10,6 +10,7 @@
 #include "components/builtins/execute_builtin.h"
 #include "components/command_execution/tokenize/tokenize.h"
 #include "components/command_execution/command_execution.h"
+#include "components/command_execution/command_execution_impl/preprocessing/preprocessing.h"
 
 #define ASSERT_R_CODE(r_code) if(r_code) return r_code;
 #define ASSERT_R_CODE_D(r_code, destructor) if(r_code){ destructor; return r_code;}
@@ -230,6 +231,9 @@ enum data_dest_type get_nodes_data_type(enum conditional_token_type operand, enu
 }
 
 [[nodiscard]]int execute_command_from_tokenized(env* env_, const char** input_tokens) {
+    if(input_tokens == 0 || *input_tokens == 0){
+        return 1; // TODO add error codes
+    }
     const char** token = input_tokens;
     struct node_input ni = {
             0, 0,
@@ -330,20 +334,24 @@ enum data_dest_type get_nodes_data_type(enum conditional_token_type operand, enu
     return 0;
 }
 
-int execute_command(env* env_, char* cmd_ref){
+int execute_command(env* env_, const char* cmd_ref){
+    char* cmd_substituted;
+    int r_code = perform_env_substitution(env_, cmd_ref, &cmd_substituted);
+    ASSERT_R_CODE(r_code)
     char** tokenized_different_commands;
     struct string total_wrapper;
-    create_string_wrapper_from_zero_terminated(cmd_ref, &total_wrapper);
-    int r_code = tokenize(&total_wrapper, &tokenized_different_commands, COMMAND_SPLIT_CHAR);
-    ASSERT_R_CODE(r_code)
+    create_string_wrapper_from_zero_terminated(cmd_substituted, &total_wrapper);
+    r_code = tokenize(&total_wrapper, &tokenized_different_commands, COMMAND_SPLIT_CHAR);
+    ASSERT_R_CODE_D(r_code, free(cmd_substituted);)
     for(char** command = tokenized_different_commands; *command != 0; command++) {
         char **tokenized;
         struct string wrapper;
         create_string_wrapper_from_zero_terminated(*command, &wrapper);
         r_code = tokenize(&wrapper, &tokenized, COMMAND_ARGS_SPLIT_CHAR);
-        ASSERT_R_CODE(r_code)
+        ASSERT_R_CODE_D(r_code, free(tokenized_different_commands); free(cmd_substituted);)
         r_code = execute_command_from_tokenized(env_, (const char **) tokenized);
         free(tokenized);
+        ASSERT_R_CODE_D(r_code, free(tokenized_different_commands); free(cmd_substituted);)
     }
     free(tokenized_different_commands);
     return r_code;
