@@ -187,6 +187,23 @@ size_t find_char(const struct string* str, char sign){
     return -1;
 }
 
+size_t sizeof_zero_terminated(const char* str) {
+    if(str == 0) {return 0;}
+    size_t size = 0;
+    for(const char* ptr = str; *ptr != 0; ptr++, size++){}
+    return size + 1; // including \0
+}
+
+int copy_zero_to_zero(const char* a, char** b) {
+    size_t a_size = sizeof_zero_terminated(a);
+    *b = malloc(a_size * sizeof(char));
+    if(!*b){
+        return 1; // TODO add error codes
+    }
+    memcpy(*b, a, a_size);
+    return 0;
+}
+
 int split_to_non_freed_able(const char* origin, struct dynamic_array* ret, char split_sign){
     int last_split = 0;
     int is_begin = 1;

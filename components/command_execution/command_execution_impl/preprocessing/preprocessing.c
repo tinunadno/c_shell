@@ -23,12 +23,11 @@ int perform_env_substitution(env* env_, const char* cmd, char** ret){
     }
 
     if(subst_count == 0){
-        *ret = strdup(cmd);
-        return (*ret == NULL) ? 1 : 0;
+        return copy_zero_to_zero(cmd, ret);
     }
 
     size_t pos = 0;
-    size_t total_size = strlen(cmd);
+    size_t total_size = sizeof_zero_terminated(cmd);
     struct array substitutions;
     int r_code = create_struct_array(subst_count, sizeof(struct substitution), &substitutions);
     if(r_code) { return r_code; }

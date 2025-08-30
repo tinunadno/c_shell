@@ -353,6 +353,7 @@ int execute_command(env* env_, const char* cmd_ref){
         free(tokenized);
         ASSERT_R_CODE_D(r_code, free(tokenized_different_commands); free(cmd_substituted);)
     }
+    free(cmd_substituted);
     free(tokenized_different_commands);
     return r_code;
 }
