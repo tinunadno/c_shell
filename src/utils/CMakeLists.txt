@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.29)
+cmake_minimum_required(VERSION 3.28.3)
 set(TARGET_NAME shell_utils)
 project(${TARGET_NAME} C)
 

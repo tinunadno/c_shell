@@ -1,0 +1,43 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        platform: [ubuntu-latest]
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+
+      - name: Checkout src
+        uses: actions/checkout@v3
+
+      - name: Install dependencies
+        if: matrix.platform == 'ubuntu-latest'
+        run: |
+          sudo apt update
+          sudo apt install -y build-essential
+
+      - name: Build Project
+        run: |
+          mkdir build && cd build
+          cmake ..
+          cmake --build .
+
+      - name: Run tests
+        run: |
+          cd build/tests
+          ./utils_tests
+          ./components_tests
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ysh
+          path: build/src/ysh

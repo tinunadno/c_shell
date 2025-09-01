@@ -1,5 +1,5 @@
-cmake_minimum_required(VERSION 3.29)
-set(TARGET_NAME shell)
+cmake_minimum_required(VERSION 3.28.3)
+set(TARGET_NAME ysh)
 project(${TARGET_NAME} C)
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g")

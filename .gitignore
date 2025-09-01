@@ -1,3 +1,4 @@
 *.sh
 cmake-build-debug
 test
+build
