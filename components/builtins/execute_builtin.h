@@ -1,9 +1,0 @@
-#pragma once
-
-#include "directories_builtins/dirs_builtins.h"
-#include "environment_builtins/env_builtins.h"
-#include "utils/string/string.h"
-
-int is_build_in(const char* exec_name);
-
-[[nodiscard]] int execute_builtin(const char* exec_name, const char* args, env* env_);
